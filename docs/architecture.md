@@ -171,7 +171,7 @@ LocalStorage へのアクセスは必ず `useEffect` 内（クライアントサ
 ```
 push to main
   → checkout
-  → setup-node (v22)
+  → setup-node (v24.24.0)
   → npm ci
   → npm run build (NEXT_PUBLIC_BASE_PATH=/<repo名>)
   → touch out/.nojekyll
