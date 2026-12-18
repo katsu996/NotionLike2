@@ -23,8 +23,10 @@ Notion 風のドキュメント作成アプリです。Next.js(静的エクス�
 
 ## 開発
 
+Node.js 24.24.0 と npm を使用します。mise を使う場合は `mise.toml` で指定したバージョンを `mise install` でインストールできます。
+
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -39,7 +41,7 @@ npm run build
 `out/` ディレクトリに静的ファイルが生成されます。サブパスに配置する場合は `NEXT_PUBLIC_BASE_PATH` を指定してください:
 
 ```bash
-NEXT_PUBLIC_BASE_PATH=/Notion npm run build
+NEXT_PUBLIC_BASE_PATH=/NotionLike2 npm run build
 ```
 
 ## GitHub Pages へのデプロイ
