@@ -23,11 +23,11 @@ Notion 風のドキュメント作成アプリです。Next.js(静的エクス�
 
 ## 開発
 
-Node.js 24.24.0 と npm を使用します。mise を使う場合は `mise.toml` で指定したバージョンを `mise install` でインストールできます。
+Node.js 24.24.0 と pnpm 12.30.0 を使用します。mise を使う場合は `mise.toml` で指定したバージョンを `mise install` でインストールできます。
 
 ```bash
-npm ci
-npm run dev
+pnpm install --frozen-lockfile
+pnpm run dev
 ```
 
 <http://localhost:3000> で起動します。
@@ -35,13 +35,13 @@ npm run dev
 ## ビルド(静的エクスポート)
 
 ```bash
-npm run build
+pnpm run build
 ```
 
 `out/` ディレクトリに静的ファイルが生成されます。サブパスに配置する場合は `NEXT_PUBLIC_BASE_PATH` を指定してください:
 
 ```bash
-NEXT_PUBLIC_BASE_PATH=/NotionLike2 npm run build
+NEXT_PUBLIC_BASE_PATH=/NotionLike2 pnpm run build
 ```
 
 ## GitHub Pages へのデプロイ

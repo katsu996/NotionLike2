@@ -171,9 +171,10 @@ LocalStorage へのアクセスは必ず `useEffect` 内（クライアントサ
 ```
 push to main
   → checkout
-  → setup-node (v24.24.0)
-  → npm ci
-  → npm run build (NEXT_PUBLIC_BASE_PATH=/<repo名>)
+  → pnpm/action-setup (package.json の packageManager)
+  → setup-node (v24.24.0、pnpm キャッシュ)
+  → pnpm install --frozen-lockfile
+  → pnpm run build (NEXT_PUBLIC_BASE_PATH=/<repo名>)
   → touch out/.nojekyll
   → upload-pages-artifact
   → deploy-pages

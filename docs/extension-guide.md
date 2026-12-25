@@ -214,8 +214,8 @@ Playwright による E2E スモークテストです。`localhost:3100` でサ�
 
 ```bash
 # Playwright は package.json の依存に含まれないため手動インストール
-npm install -D playwright
-npx playwright install chromium
+pnpm add -D playwright
+pnpm exec playwright install chromium
 
 # 別ターミナルでサーバー起動後
 node scripts/smoke-test.mjs
@@ -232,9 +232,9 @@ PR 用のスクリーンショットを撮影するスクリプトです。同�
 ## 開発時の確認事項
 
 ```bash
-npm run dev      # 開発サーバー (localhost:3000)
-npm run build    # 静的エクスポート (out/)
-npm run lint     # ESLint
+pnpm run dev      # 開発サーバー (localhost:3000)
+pnpm run build    # 静的エクスポート (out/)
+pnpm run lint     # ESLint
 ```
 
 ビルドが通ること、LocalStorage への保存・復元が正常であること、ライト/ダーク両テーマで表示が崩れないことを確認してください。
