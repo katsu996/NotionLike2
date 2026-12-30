@@ -172,7 +172,7 @@ LocalStorage へのアクセスは必ず `useEffect` 内（クライアントサ
 push to main
   → checkout
   → pnpm/action-setup (package.json の packageManager)
-  → setup-node (v24.24.0、pnpm キャッシュ)
+  → setup-node (v26.15.1、pnpm キャッシュ)
   → pnpm install --frozen-lockfile
   → pnpm run build (NEXT_PUBLIC_BASE_PATH=/<repo名>)
   → touch out/.nojekyll
