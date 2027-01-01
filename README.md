@@ -68,7 +68,7 @@ NEXT_PUBLIC_BASE_PATH=/NotionLike2 pnpm run build
 
 ## 品質チェック
 
-Oxlint と Oxfmt を使用します。Next.js・React・TypeScript の既存ルールと、非制御エディタの refs / set-state-in-effect の例外を維持しています。Next の未移植ルールは公式 Next プラグインを Oxlint JS bridge から実行し、React の deprecated ルールも React プラグインを同じ bridge で実行します（ESLint CLI は実行しません）。React Compiler の config/gating は Oxlint の固定設定のため不要です。
+Oxlint と Oxfmt を使用します。Oxlint は標準の correctness ルールとネイティブの TypeScript・React・Next.js・JSX アクセシビリティプラグインを使用し、外部の ESLint プラグイン、プロジェクト固有のルールや例外は設定しません。Oxfmt は標準のフォーマット設定を使用します。
 
 ```sh
 pnpm lint
