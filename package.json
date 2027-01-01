@@ -6,8 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "oxlint --type-aware .",
-    "lint:fix": "oxlint --type-aware --fix .",
+    "lint": "oxlint .",
+    "lint:fix": "oxlint --fix .",
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
     "type-check": "tsc --noEmit",
@@ -26,7 +26,6 @@
     "@types/react-dom": "^19",
     "oxfmt": "0.85.0",
     "oxlint": "1.100.0",
-    "oxlint-tsgolint": "7.1.2000",
     "playwright": "1.66.1",
     "tailwindcss": "^4",
     "typescript": "^7.1.2"

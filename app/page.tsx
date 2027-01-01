@@ -27,7 +27,7 @@ function App() {
   /* ---------- 初期化(ハッシュ・サイドバー・テーマ) ---------- */
   useEffect(() => {
     const applyHash = () => {
-      const id = decodeURIComponent(location.hash.slice(1));
+      const id = decodeURIComponent(window.location.hash.slice(1));
       setCurrentPageId(id || null);
     };
     applyHash();
@@ -54,7 +54,7 @@ function App() {
   }, []);
 
   const openPage = useCallback((id: string) => {
-    location.hash = id;
+    window.location.hash = id;
     setCurrentPageId(id);
     if (isMobile()) setSidebarOpen(false);
   }, []);

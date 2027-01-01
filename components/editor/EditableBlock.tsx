@@ -5,13 +5,13 @@ import {
   useRef,
   type ClipboardEvent,
   type KeyboardEvent,
-  type InputEvent as ReactInputEvent,
+  type FormEvent,
   type FocusEvent,
 } from "react";
 import type { Block } from "@/lib/types";
 
 export interface BlockHandlers {
-  onInput: (e: ReactInputEvent<HTMLDivElement>) => void;
+  onInput: (e: FormEvent<HTMLDivElement>) => void;
   onKeyDown: (e: KeyboardEvent<HTMLDivElement>) => void;
   onPaste: (e: ClipboardEvent<HTMLDivElement>) => void;
   onFocus: (e: FocusEvent<HTMLDivElement>) => void;
