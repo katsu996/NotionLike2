@@ -1,6 +1,13 @@
 "use client";
 
-import { memo, useRef, type ClipboardEvent, type KeyboardEvent, type FormEvent, type FocusEvent } from "react";
+import {
+  memo,
+  useRef,
+  type ClipboardEvent,
+  type KeyboardEvent,
+  type FormEvent,
+  type FocusEvent,
+} from "react";
 import type { Block } from "@/lib/types";
 
 export interface BlockHandlers {
@@ -49,5 +56,5 @@ export const EditableBlock = memo(
     (prev.block.v ?? 0) === (next.block.v ?? 0) &&
     prev.className === next.className &&
     prev.placeholder === next.placeholder &&
-    prev.handlers === next.handlers
+    prev.handlers === next.handlers,
 );

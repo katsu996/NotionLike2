@@ -21,12 +21,12 @@ const nextConfig: NextConfig = {
 };
 ```
 
-| 設定 | 説明 |
-|------|------|
-| `output: "export"` | 静的ファイルを `out/` に生成。サーバー機能は使えない |
-| `basePath` | サブパス配置用（GitHub Pages では `/<リポジトリ名>`） |
-| `trailingSlash: true` | URL 末尾にスラッシュを付与（静的ホスティング向け） |
-| `images.unoptimized` | 画像最適化 API を使わない（静的エクスポート必須） |
+| 設定                  | 説明                                                  |
+| --------------------- | ----------------------------------------------------- |
+| `output: "export"`    | 静的ファイルを `out/` に生成。サーバー機能は使えない  |
+| `basePath`            | サブパス配置用（GitHub Pages では `/<リポジトリ名>`） |
+| `trailingSlash: true` | URL 末尾にスラッシュを付与（静的ホスティング向け）    |
+| `images.unoptimized`  | 画像最適化 API を使わない（静的エクスポート必須）     |
 
 ## レイヤー構成
 
@@ -54,11 +54,11 @@ flowchart TB
   page --> lsSidebar
 ```
 
-| レイヤー | 役割 |
-|----------|------|
-| **UI Layer** | React コンポーネント。ユーザー操作を受け取り Store を更新する |
+| レイヤー        | 役割                                                                            |
+| --------------- | ------------------------------------------------------------------------------- |
+| **UI Layer**    | React コンポーネント。ユーザー操作を受け取り Store を更新する                   |
 | **State Layer** | `StoreProvider` / `useStore` による React Context。アプリ全体の単一データソース |
-| **Persistence** | LocalStorage への読み書き。アプリデータ・テーマ・サイドバー状態を分離して保存 |
+| **Persistence** | LocalStorage への読み書き。アプリデータ・テーマ・サイドバー状態を分離して保存   |
 
 ## データフロー
 
@@ -135,8 +135,8 @@ Store API の詳細は [data-model.md](data-model.md) を参照してくださ�
 
 テーマはアプリデータとは別の LocalStorage キーで管理します。
 
-| キー | 値 |
-|------|-----|
+| キー                 | 値                   |
+| -------------------- | -------------------- |
 | `notion-clone:theme` | `"dark"` / `"light"` |
 
 **FOUC（フラッシュ）防止**: `app/layout.tsx` のインライン `<script>` が React ハイドレーション前に `document.documentElement.classList` へ `dark` クラスを付与します。`prefers-color-scheme` もフォールバックとして参照します。
@@ -147,20 +147,20 @@ Store API の詳細は [data-model.md](data-model.md) を参照してくださ�
 
 デスクトップ（幅 640px 以上）では、サイドバーの開閉状態を LocalStorage に保存します。
 
-| キー | 値 |
-|------|-----|
+| キー                   | 値                    |
+| ---------------------- | --------------------- |
 | `notion-clone:sidebar` | `"open"` / `"closed"` |
 
 モバイルではドロワー式のため、状態は永続化しません。
 
 ## 静的エクスポートの制約
 
-| できないこと | 理由 |
-|-------------|------|
-| サーバー API Routes | `output: "export"` ではサーバーが存在しない |
-| SSR によるデータフェッチ | データはクライアントの LocalStorage のみ |
-| `next/image` の最適化 | `unoptimized: true` が必須 |
-| 動的ルートのサーバー生成 | すべてクライアント側で処理 |
+| できないこと             | 理由                                        |
+| ------------------------ | ------------------------------------------- |
+| サーバー API Routes      | `output: "export"` ではサーバーが存在しない |
+| SSR によるデータフェッチ | データはクライアントの LocalStorage のみ    |
+| `next/image` の最適化    | `unoptimized: true` が必須                  |
+| 動的ルートのサーバー生成 | すべてクライアント側で処理                  |
 
 LocalStorage へのアクセスは必ず `useEffect` 内（クライアントサイド）で行ってください。
 

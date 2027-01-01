@@ -2,12 +2,7 @@
 
 import { useState } from "react";
 import { useStore } from "@/lib/store";
-import {
-  PageIcon,
-  RestoreIcon,
-  TrashIcon,
-  XIcon,
-} from "@/components/icons";
+import { PageIcon, RestoreIcon, TrashIcon, XIcon } from "@/components/icons";
 
 export function TrashPopover({
   onClose,
@@ -22,11 +17,7 @@ export function TrashPopover({
   const deleted = Object.values(data.pages)
     .filter((p) => p.deletedAt)
     .sort((a, b) => (b.deletedAt ?? 0) - (a.deletedAt ?? 0))
-    .filter(
-      (p) =>
-        !query ||
-        (p.title || "無題").toLowerCase().includes(query.toLowerCase())
-    );
+    .filter((p) => !query || (p.title || "無題").toLowerCase().includes(query.toLowerCase()));
 
   return (
     <>

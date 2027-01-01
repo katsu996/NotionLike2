@@ -4,13 +4,7 @@ import { useState } from "react";
 import type { Page } from "@/lib/types";
 import { getBreadcrumbs, useStore } from "@/lib/store";
 import { formatDate } from "@/lib/utils";
-import {
-  CopyIcon,
-  DotsIcon,
-  MenuIcon,
-  StarIcon,
-  TrashIcon,
-} from "@/components/icons";
+import { CopyIcon, DotsIcon, MenuIcon, StarIcon, TrashIcon } from "@/components/icons";
 
 interface TopbarProps {
   page: Page | null;
@@ -19,12 +13,7 @@ interface TopbarProps {
   onOpenPage: (id: string) => void;
 }
 
-export function Topbar({
-  page,
-  sidebarOpen,
-  onToggleSidebar,
-  onOpenPage,
-}: TopbarProps) {
+export function Topbar({ page, sidebarOpen, onToggleSidebar, onOpenPage }: TopbarProps) {
   const { data, toggleFavorite, duplicatePage, deletePage } = useStore();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -82,10 +71,7 @@ export function Topbar({
 
           {menuOpen && (
             <>
-              <div
-                className="fixed inset-0 z-40"
-                onMouseDown={() => setMenuOpen(false)}
-              />
+              <div className="fixed inset-0 z-40" onMouseDown={() => setMenuOpen(false)} />
               <div
                 className="pop-in absolute right-0 top-9 z-50 w-[220px] rounded-lg bg-bg p-1.5"
                 style={{ boxShadow: "var(--shadow)" }}

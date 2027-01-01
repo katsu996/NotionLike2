@@ -1,7 +1,5 @@
 export function uid(): string {
-  return (
-    Date.now().toString(36) + Math.random().toString(36).slice(2, 10)
-  );
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 }
 
 /** HTML 文字列が実質的に空かどうか */
@@ -25,10 +23,7 @@ export function htmlToText(html: string): string {
 }
 
 export function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 /* ---------------- キャレット操作ヘルパー ---------------- */
@@ -142,11 +137,7 @@ export function splitHtmlAtCaret(el: HTMLElement): {
 }
 
 /** テキストオフセット from..to の Range を作る */
-export function createRangeFromOffsets(
-  el: HTMLElement,
-  from: number,
-  to: number
-): Range | null {
+export function createRangeFromOffsets(el: HTMLElement, from: number, to: number): Range | null {
   const range = document.createRange();
   let startSet = false;
   let endSet = false;

@@ -2,12 +2,7 @@
 
 import { BLOCK_DEFS } from "@/lib/blockDefs";
 import type { Block, BlockType } from "@/lib/types";
-import {
-  ArrowDownIcon,
-  ArrowUpIcon,
-  CopyIcon,
-  TrashIcon,
-} from "@/components/icons";
+import { ArrowDownIcon, ArrowUpIcon, CopyIcon, TrashIcon } from "@/components/icons";
 
 interface Props {
   block: Block;
@@ -20,9 +15,7 @@ interface Props {
   onTurnInto: (type: BlockType) => void;
 }
 
-const TURNABLE = BLOCK_DEFS.filter(
-  (d) => d.type !== "page" && d.type !== "divider"
-);
+const TURNABLE = BLOCK_DEFS.filter((d) => d.type !== "page" && d.type !== "divider");
 
 export function BlockMenu({
   block,
@@ -94,15 +87,11 @@ export function BlockMenu({
         {canTurn && (
           <>
             <div className="mx-2 my-1.5 border-t border-divider" />
-            <div className="px-2 pb-1 text-xs font-medium text-muted">
-              タイプを変更
-            </div>
+            <div className="px-2 pb-1 text-xs font-medium text-muted">タイプを変更</div>
             {TURNABLE.map((d) => (
               <button
                 key={d.type}
-                className={`${item} ${
-                  d.type === block.type ? "bg-hover" : ""
-                }`}
+                className={`${item} ${d.type === block.type ? "bg-hover" : ""}`}
                 onClick={() => {
                   onTurnInto(d.type);
                   onClose();

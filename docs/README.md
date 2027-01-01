@@ -4,12 +4,12 @@ Notion クローンの内部構造・データモデル・拡張方法をまと�
 
 ## ドキュメント一覧
 
-| ドキュメント | 内容 |
-|-------------|------|
-| [architecture.md](architecture.md) | システム全体のアーキテクチャ、ルーティング、状態管理、CI/CD |
-| [data-model.md](data-model.md) | 型定義、ページツリー、Store API、LocalStorage スキーマ |
-| [components.md](components.md) | ディレクトリ構成、コンポーネント責務、Editor の内部構造 |
-| [extension-guide.md](extension-guide.md) | ブロック追加や Store 拡張のチェックリスト |
+| ドキュメント                             | 内容                                                        |
+| ---------------------------------------- | ----------------------------------------------------------- |
+| [architecture.md](architecture.md)       | システム全体のアーキテクチャ、ルーティング、状態管理、CI/CD |
+| [data-model.md](data-model.md)           | 型定義、ページツリー、Store API、LocalStorage スキーマ      |
+| [components.md](components.md)           | ディレクトリ構成、コンポーネント責務、Editor の内部構造     |
+| [extension-guide.md](extension-guide.md) | ブロック追加や Store 拡張のチェックリスト                   |
 
 ## 読み方の推奨順序
 

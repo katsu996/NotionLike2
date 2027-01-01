@@ -35,7 +35,7 @@ export function createSeedData(): AppData {
       b("h1", "ようこそ!"),
       b(
         "paragraph",
-        "これは <b>Notion 風</b> のドキュメント作成アプリです。データはすべてお使いのブラウザの LocalStorage に保存されます。"
+        "これは <b>Notion 風</b> のドキュメント作成アプリです。データはすべてお使いのブラウザの LocalStorage に保存されます。",
       ),
       b("divider", ""),
       b("h2", "基本操作"),
@@ -49,7 +49,7 @@ export function createSeedData(): AppData {
       b("bulleted", "<b>1. + スペース</b> → 番号付きリスト"),
       b("bulleted", "<b>[] + スペース</b> → ToDoリスト"),
       b("bulleted", "<b>&gt; + スペース</b> → トグルリスト"),
-      b("bulleted", "<b>\" + スペース</b> → 引用"),
+      b("bulleted", '<b>" + スペース</b> → 引用'),
       b("h2", "いろいろなブロック"),
       b("toggle", "トグルブロック(クリックで開閉)"),
       b("paragraph", "トグルの中に隠れているテキストです。", { indent: 1 }),
@@ -60,11 +60,11 @@ export function createSeedData(): AppData {
       b("h3", "テキストの装飾"),
       b(
         "paragraph",
-        "テキストを選択して <b>Ctrl/⌘ + B</b> で<b>太字</b>、<b>Ctrl/⌘ + I</b> で<i>斜体</i>、<b>Ctrl/⌘ + U</b> で<u>下線</u>になります。"
+        "テキストを選択して <b>Ctrl/⌘ + B</b> で<b>太字</b>、<b>Ctrl/⌘ + I</b> で<i>斜体</i>、<b>Ctrl/⌘ + U</b> で<u>下線</u>になります。",
       ),
       b(
         "paragraph",
-        "左上の ☰ からサイドバーを開き、ページの追加・検索・お気に入り・ゴミ箱が使えます。それでは、良い執筆を! ✍️"
+        "左上の ☰ からサイドバーを開き、ページの追加・検索・お気に入り・ゴミ箱が使えます。それでは、良い執筆を! ✍️",
       ),
     ],
     parentId: null,

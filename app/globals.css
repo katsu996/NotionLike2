@@ -16,8 +16,7 @@
   --accent: #2383e2;
   --danger: #eb5757;
   --shadow:
-    rgba(15, 15, 15, 0.05) 0px 0px 0px 1px,
-    rgba(15, 15, 15, 0.1) 0px 3px 6px,
+    rgba(15, 15, 15, 0.05) 0px 0px 0px 1px, rgba(15, 15, 15, 0.1) 0px 3px 6px,
     rgba(15, 15, 15, 0.2) 0px 9px 24px;
 }
 
@@ -35,8 +34,7 @@
   --accent: #529cca;
   --danger: #eb5757;
   --shadow:
-    rgba(255, 255, 255, 0.05) 0px 0px 0px 1px,
-    rgba(15, 15, 15, 0.2) 0px 3px 6px,
+    rgba(255, 255, 255, 0.05) 0px 0px 0px 1px, rgba(15, 15, 15, 0.2) 0px 3px 6px,
     rgba(15, 15, 15, 0.4) 0px 9px 24px;
 }
 
@@ -65,17 +63,8 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family:
-    ui-sans-serif,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Helvetica,
-    "Hiragino Kaku Gothic ProN",
-    "Hiragino Sans",
-    "Noto Sans JP",
-    Meiryo,
-    Arial,
-    sans-serif;
+    ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica,
+    "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", Meiryo, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
