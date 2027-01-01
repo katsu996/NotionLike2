@@ -103,7 +103,7 @@ function App() {
           <button
             type="button"
             aria-label="モバイルサイドバーを閉じる"
-            className="fixed inset-0 z-30 bg-black/40 sm:hidden"
+            className="fixed inset-y-0 right-0 left-[272px] z-30 bg-black/40 sm:hidden"
             onClick={toggleSidebar}
           />
           <div className="fixed inset-y-0 left-0 z-40 w-[272px] border-r border-divider sm:static sm:z-auto sm:w-60 sm:flex-none">

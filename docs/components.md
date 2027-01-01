@@ -171,7 +171,9 @@ const MD_SHORTCUTS: Array<[string, BlockType, Partial<Block>?]> = [
 | プログラムによる HTML 変更 | `block.v` をインクリメントし、`key` に含めて再マウント                             |
 | 不要な再レンダリング       | `memo` のカスタム比較で `id`, `v`, `className`, `placeholder`, `handlers` のみ比較 |
 
-親の `Editor` は `onInput` で DOM から HTML を読み取り、`updateBlocks` で Store を更新します。
+親の `Editor` は `onInput` で DOM から HTML を読み取り、`updateBlocks` で Store を更新します。編集イベントが最新のブロックやメニュー状態を参照できるよう、ref は描画中ではなく `useLayoutEffect` でコミット済みの値に同期します。
+
+ページタイトルはプレーンテキストなのでネイティブの `textarea`、本文はリッチ HTML とブラウザの編集・Undo 履歴を維持するため `contentEditable` を使います。本文には `role="textbox"` とラベル、フォーカス性を設定します。
 
 ## lib/ の補助モジュール
 
