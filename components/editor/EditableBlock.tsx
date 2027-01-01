@@ -2,7 +2,7 @@
 
 import {
   memo,
-  useRef,
+  useState,
   type ClipboardEvent,
   type KeyboardEvent,
   type FormEvent,
@@ -33,11 +33,15 @@ interface Props {
  */
 export const EditableBlock = memo(
   function EditableBlock({ block, className, placeholder, handlers }: Props) {
-    const initialHtml = useRef(block.html);
+    const [initialHtml] = useState(block.html);
     return (
       <div
         data-block-id={block.id}
         contentEditable
+        role="textbox"
+        tabIndex={0}
+        aria-label="ブロックを編集"
+        aria-multiline="true"
         suppressContentEditableWarning
         spellCheck={false}
         className={`block-content relative min-w-0 flex-1 ${className}`}
@@ -47,7 +51,7 @@ export const EditableBlock = memo(
         onPaste={handlers.onPaste}
         onFocus={handlers.onFocus}
         onBlur={handlers.onBlur}
-        dangerouslySetInnerHTML={{ __html: initialHtml.current }}
+        dangerouslySetInnerHTML={{ __html: initialHtml }}
       />
     );
   },

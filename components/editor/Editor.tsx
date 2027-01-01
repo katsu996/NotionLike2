@@ -83,6 +83,20 @@ const MD_SHORTCUTS: Array<[string, BlockType, Partial<Block>?]> = [
   ["---", "divider"],
 ];
 
+function getVisibleBlocks(blocks: Block[]): Block[] {
+  const out: Block[] = [];
+  let skipIndent: number | null = null;
+  for (const block of blocks) {
+    if (skipIndent !== null) {
+      if (block.indent > skipIndent) continue;
+      skipIndent = null;
+    }
+    out.push(block);
+    if (block.type === "toggle" && block.collapsed) skipIndent = block.indent;
+  }
+  return out;
+}
+
 export function Editor({ page, onOpenPage }: { page: Page; onOpenPage: (id: string) => void }) {
   const store = useStore();
   const { updateBlocks, createPage, deletePage, data } = store;
@@ -94,11 +108,13 @@ export function Editor({ page, onOpenPage }: { page: Page; onOpenPage: (id: stri
 
   const focusReq = useRef<FocusRequest | null>(null);
   const blocksRef = useRef(page.blocks);
-  blocksRef.current = page.blocks;
-  const pageIdRef = useRef(page.id);
-  pageIdRef.current = page.id;
   const slashRef = useRef(slash);
-  slashRef.current = slash;
+
+  // 安定したイベントハンドラーはコミット済みの最新値を参照する。
+  useLayoutEffect(() => {
+    blocksRef.current = page.blocks;
+    slashRef.current = slash;
+  }, [page.blocks, slash]);
 
   /* ---------- フォーカス要求の適用 ---------- */
   useLayoutEffect(() => {
@@ -119,9 +135,9 @@ export function Editor({ page, onOpenPage }: { page: Page; onOpenPage: (id: stri
   /* ---------- ブロック配列の操作ヘルパー ---------- */
   const mutate = useCallback(
     (fn: (blocks: Block[]) => Block[]) => {
-      updateBlocks(pageIdRef.current, fn);
+      updateBlocks(page.id, fn);
     },
-    [updateBlocks],
+    [page.id, updateBlocks],
   );
 
   const patchBlock = useCallback(
@@ -136,19 +152,7 @@ export function Editor({ page, onOpenPage }: { page: Page; onOpenPage: (id: stri
   );
 
   /* ---------- 表示対象ブロック(トグル折りたたみを反映) ---------- */
-  const visibleBlocks = useMemo(() => {
-    const out: Block[] = [];
-    let skipIndent: number | null = null;
-    for (const b of page.blocks) {
-      if (skipIndent !== null) {
-        if (b.indent > skipIndent) continue;
-        skipIndent = null;
-      }
-      out.push(b);
-      if (b.type === "toggle" && b.collapsed) skipIndent = b.indent;
-    }
-    return out;
-  }, [page.blocks]);
+  const visibleBlocks = useMemo(() => getVisibleBlocks(page.blocks), [page.blocks]);
 
   /* ---------- 番号付きリストの連番 ---------- */
   const numbers = useMemo(() => {
@@ -170,35 +174,27 @@ export function Editor({ page, onOpenPage }: { page: Page; onOpenPage: (id: stri
     return map;
   }, [visibleBlocks]);
 
-  const visibleIds = useMemo(() => visibleBlocks.map((b) => b.id), [visibleBlocks]);
+  const prevEditable = useCallback((id: string): Block | null => {
+    const visible = getVisibleBlocks(blocksRef.current);
+    let i = visible.findIndex((block) => block.id === id) - 1;
+    while (i >= 0) {
+      const block = visible[i];
+      if (block.type !== "divider" && block.type !== "page") return block;
+      i--;
+    }
+    return null;
+  }, []);
 
-  const prevEditable = useCallback(
-    (id: string): Block | null => {
-      const ids = visibleIds;
-      let i = ids.indexOf(id) - 1;
-      while (i >= 0) {
-        const b = blocksRef.current.find((x) => x.id === ids[i]);
-        if (b && b.type !== "divider" && b.type !== "page") return b;
-        i--;
-      }
-      return null;
-    },
-    [visibleIds],
-  );
-
-  const nextEditable = useCallback(
-    (id: string): Block | null => {
-      const ids = visibleIds;
-      let i = ids.indexOf(id) + 1;
-      while (i < ids.length && i > 0) {
-        const b = blocksRef.current.find((x) => x.id === ids[i]);
-        if (b && b.type !== "divider" && b.type !== "page") return b;
-        i++;
-      }
-      return null;
-    },
-    [visibleIds],
-  );
+  const nextEditable = useCallback((id: string): Block | null => {
+    const visible = getVisibleBlocks(blocksRef.current);
+    let i = visible.findIndex((block) => block.id === id) + 1;
+    while (i < visible.length && i > 0) {
+      const block = visible[i];
+      if (block.type !== "divider" && block.type !== "page") return block;
+      i++;
+    }
+    return null;
+  }, []);
 
   /* ---------- スラッシュメニュー ---------- */
   const applySlashSelection = useCallback(
@@ -243,7 +239,7 @@ export function Editor({ page, onOpenPage }: { page: Page; onOpenPage: (id: stri
       }
 
       if (def.type === "page") {
-        const childId = createPage(pageIdRef.current, {});
+        const childId = createPage(page.id, {});
         const pageBlk: Block = {
           id: uid(),
           type: "page",
@@ -278,7 +274,7 @@ export function Editor({ page, onOpenPage }: { page: Page; onOpenPage: (id: stri
       );
       requestFocus(block.id, s.deleteFrom);
     },
-    [createPage, mutate, onOpenPage, patchBlock, requestFocus],
+    [createPage, mutate, onOpenPage, page.id, patchBlock, requestFocus],
   );
 
   /* ---------- 安定なイベントハンドラー群 ---------- */
@@ -293,7 +289,7 @@ export function Editor({ page, onOpenPage }: { page: Page; onOpenPage: (id: stri
       const block = getBlock(e);
       if (!block) return;
       const html = el.innerHTML;
-      updateBlocks(pageIdRef.current, (blocks) =>
+      updateBlocks(page.id, (blocks) =>
         blocks.map((b) => (b.id === block.id ? { ...b, html } : b)),
       );
 
@@ -362,7 +358,7 @@ export function Editor({ page, onOpenPage }: { page: Page; onOpenPage: (id: stri
           }
           if (e.key === "Enter" || e.key === "Tab") {
             e.preventDefault();
-            applySlashSelectionRef.current(defs[Math.min(s.activeIndex, defs.length - 1)]);
+            applySlashSelection(defs[Math.min(s.activeIndex, defs.length - 1)]);
             return;
           }
         }
@@ -381,7 +377,7 @@ export function Editor({ page, onOpenPage }: { page: Page; onOpenPage: (id: stri
           document.execCommand(
             k === "b" ? "bold" : k === "i" ? "italic" : k === "u" ? "underline" : "strikeThrough",
           );
-          updateBlocks(pageIdRef.current, (blocks) =>
+          updateBlocks(page.id, (blocks) =>
             blocks.map((b) => (b.id === block.id ? { ...b, html: el.innerHTML } : b)),
           );
           return;
@@ -395,7 +391,7 @@ export function Editor({ page, onOpenPage }: { page: Page; onOpenPage: (id: stri
           e.preventDefault();
           if (e.metaKey || e.ctrlKey) {
             const para = newBlock("paragraph", "", block.indent);
-            mutateRef.current((blocks) => {
+            mutate((blocks) => {
               const i = blocks.findIndex((b) => b.id === block.id);
               const next = [...blocks];
               next.splice(i + 1, 0, para);
@@ -423,12 +419,12 @@ export function Editor({ page, onOpenPage }: { page: Page; onOpenPage: (id: stri
         ];
         if (empty && convertible.includes(block.type)) {
           // 空のリストアイテムなどで Enter → 段落に戻す
-          patchBlockRef.current(block.id, { type: "paragraph" }, false);
+          patchBlock(block.id, { type: "paragraph" }, false);
           requestFocus(block.id, "start");
           return;
         }
         if (empty && block.indent > 0) {
-          patchBlockRef.current(block.id, { indent: block.indent - 1 }, false);
+          patchBlock(block.id, { indent: block.indent - 1 }, false);
           requestFocus(block.id, "start");
           return;
         }
@@ -444,7 +440,7 @@ export function Editor({ page, onOpenPage }: { page: Page; onOpenPage: (id: stri
           ...newBlock(nType, after, nIndent),
           checked: false,
         };
-        mutateRef.current((blocks) => {
+        mutate((blocks) => {
           const i = blocks.findIndex((b) => b.id === block.id);
           if (i < 0) return blocks;
           const next = [...blocks];
@@ -465,12 +461,12 @@ export function Editor({ page, onOpenPage }: { page: Page; onOpenPage: (id: stri
 
         e.preventDefault();
         if (block.type !== "paragraph" && block.type !== "code") {
-          patchBlockRef.current(block.id, { type: "paragraph" }, false);
+          patchBlock(block.id, { type: "paragraph" }, false);
           requestFocus(block.id, "start");
           return;
         }
         if (block.indent > 0) {
-          patchBlockRef.current(block.id, { indent: block.indent - 1 }, false);
+          patchBlock(block.id, { indent: block.indent - 1 }, false);
           requestFocus(block.id, "start");
           return;
         }
@@ -480,7 +476,7 @@ export function Editor({ page, onOpenPage }: { page: Page; onOpenPage: (id: stri
         const prev = blocksRef.current[idx - 1];
 
         if (prev.type === "divider") {
-          mutateRef.current((blocks) => blocks.filter((b) => b.id !== prev.id));
+          mutate((blocks) => blocks.filter((b) => b.id !== prev.id));
           requestFocus(block.id, "start");
           return;
         }
@@ -491,7 +487,7 @@ export function Editor({ page, onOpenPage }: { page: Page; onOpenPage: (id: stri
         const prevEl = document.querySelector<HTMLElement>(`[data-block-id="${prev.id}"]`);
         const prevLen = prevEl?.textContent?.length ?? 0;
         const curHtml = el.innerHTML;
-        mutateRef.current((blocks) => {
+        mutate((blocks) => {
           const i = blocks.findIndex((b) => b.id === block.id);
           if (i <= 0) return blocks;
           const next = [...blocks];
@@ -518,7 +514,7 @@ export function Editor({ page, onOpenPage }: { page: Page; onOpenPage: (id: stri
         const delta = e.shiftKey ? -1 : 1;
         const nextIndent = Math.max(0, Math.min(4, block.indent + delta));
         if (nextIndent !== block.indent) {
-          patchBlockRef.current(block.id, { indent: nextIndent }, false);
+          patchBlock(block.id, { indent: nextIndent }, false);
         }
         return;
       }
@@ -526,7 +522,7 @@ export function Editor({ page, onOpenPage }: { page: Page; onOpenPage: (id: stri
       /* --- 上下キーでブロック間移動 --- */
       if (e.key === "ArrowUp" && !composing && !slashRef.current) {
         if (isCaretOnFirstLine(el)) {
-          const prev = prevEditableRef.current(block.id);
+          const prev = prevEditable(block.id);
           if (prev) {
             e.preventDefault();
             requestFocus(prev.id, "end");
@@ -543,7 +539,7 @@ export function Editor({ page, onOpenPage }: { page: Page; onOpenPage: (id: stri
       }
       if (e.key === "ArrowDown" && !composing && !slashRef.current) {
         if (isCaretOnLastLine(el)) {
-          const nxt = nextEditableRef.current(block.id);
+          const nxt = nextEditable(block.id);
           if (nxt) {
             e.preventDefault();
             const nel = document.querySelector<HTMLElement>(`[data-block-id="${nxt.id}"]`);
@@ -570,7 +566,7 @@ export function Editor({ page, onOpenPage }: { page: Page; onOpenPage: (id: stri
 
         if (type === "divider") {
           const para = newBlock("paragraph", rest, block.indent);
-          mutateRef.current((blocks) => {
+          mutate((blocks) => {
             const i = blocks.findIndex((b) => b.id === block.id);
             const next = [...blocks];
             next[i] = {
@@ -585,7 +581,7 @@ export function Editor({ page, onOpenPage }: { page: Page; onOpenPage: (id: stri
           requestFocus(para.id, "start");
           return;
         }
-        patchBlockRef.current(block.id, { type, html: rest, collapsed: false, ...extra }, true);
+        patchBlock(block.id, { type, html: rest, collapsed: false, ...extra }, true);
         requestFocus(block.id, "start");
         return;
       }
@@ -611,7 +607,7 @@ export function Editor({ page, onOpenPage }: { page: Page; onOpenPage: (id: stri
         .map((l) => newBlock("paragraph", escapeHtml(l), block.indent));
       const lastLine = lines[lines.length - 1];
       const lastBlk = newBlock("paragraph", escapeHtml(lastLine) + after, block.indent);
-      mutateRef.current((blocks) => {
+      mutate((blocks) => {
         const i = blocks.findIndex((b) => b.id === block.id);
         if (i < 0) return blocks;
         const next = [...blocks];
@@ -634,20 +630,16 @@ export function Editor({ page, onOpenPage }: { page: Page; onOpenPage: (id: stri
     };
 
     return { onInput, onKeyDown, onPaste, onFocus, onBlur };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // 安定ハンドラーから最新のコールバックを参照するための ref
-  const mutateRef = useRef(mutate);
-  mutateRef.current = mutate;
-  const applySlashSelectionRef = useRef(applySlashSelection);
-  applySlashSelectionRef.current = applySlashSelection;
-  const patchBlockRef = useRef(patchBlock);
-  patchBlockRef.current = patchBlock;
-  const prevEditableRef = useRef(prevEditable);
-  prevEditableRef.current = prevEditable;
-  const nextEditableRef = useRef(nextEditable);
-  nextEditableRef.current = nextEditable;
+  }, [
+    applySlashSelection,
+    mutate,
+    nextEditable,
+    page.id,
+    patchBlock,
+    prevEditable,
+    requestFocus,
+    updateBlocks,
+  ]);
 
   /* ---------- ブロックメニューの操作 ---------- */
   const menuBlock = menu ? page.blocks.find((b) => b.id === menu.blockId) : null;
@@ -779,7 +771,12 @@ export function Editor({ page, onOpenPage }: { page: Page; onOpenPage: (id: stri
         />
       ))}
 
-      <div className="min-h-[25vh] flex-1 cursor-text" onClick={handleTailClick} />
+      <button
+        type="button"
+        aria-label="段落を追加"
+        className="min-h-[25vh] flex-1 cursor-text"
+        onClick={handleTailClick}
+      />
 
       {slash && (
         <SlashMenu

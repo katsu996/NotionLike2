@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useRef, useState } from "react";
+import { useState } from "react";
 import type { Page } from "@/lib/types";
 import { useStore } from "@/lib/store";
 import { COVERS, COVER_KEYS, randomCover } from "@/lib/covers";
@@ -21,7 +21,12 @@ function EmojiPicker({
 }) {
   return (
     <>
-      <div className="fixed inset-0 z-40" onMouseDown={onClose} />
+      <button
+        type="button"
+        aria-label="ピッカーを閉じる"
+        className="fixed inset-0 z-40"
+        onClick={onClose}
+      />
       <div
         className="pop-in absolute left-0 top-full z-50 mt-2 w-[324px] max-w-[calc(100vw-32px)] rounded-lg bg-bg p-3"
         style={{ boxShadow: "var(--shadow)" }}
@@ -70,7 +75,12 @@ function CoverPicker({
 }) {
   return (
     <>
-      <div className="fixed inset-0 z-40" onMouseDown={onClose} />
+      <button
+        type="button"
+        aria-label="ピッカーを閉じる"
+        className="fixed inset-0 z-40"
+        onClick={onClose}
+      />
       <div
         className="pop-in absolute right-0 top-full z-50 mt-1 w-[280px] rounded-lg bg-bg p-3"
         style={{ boxShadow: "var(--shadow)" }}
@@ -92,21 +102,23 @@ function CoverPicker({
   );
 }
 
-/* ---------------- タイトル(非制御 contentEditable) ---------------- */
+/* ---------------- タイトル（単一行入力、折り返し表示） ---------------- */
 
-const PageTitle = memo(
-  function PageTitle({ page, onChange }: { page: Page; onChange: (title: string) => void }) {
-    const initial = useRef(page.title);
-    return (
-      <h1
-        contentEditable
-        suppressContentEditableWarning
+function PageTitle({ page, onChange }: { page: Page; onChange: (title: string) => void }) {
+  const [initial] = useState(page.title);
+  return (
+    <h1>
+      <span className="sr-only">{page.title || "無題"}</span>
+      <textarea
+        aria-label="ページタイトル"
+        rows={1}
+        defaultValue={initial}
         spellCheck={false}
-        data-placeholder="新規ページ"
-        className="block-content relative w-full text-[2.5rem] font-bold leading-tight max-sm:text-[2rem]"
-        onInput={(e) => onChange(e.currentTarget.textContent || "")}
+        placeholder="新規ページ"
+        className="block w-full resize-none overflow-hidden bg-transparent text-[2.5rem] font-bold leading-tight outline-none [field-sizing:content] placeholder:text-faint max-sm:text-[2rem]"
+        onInput={(e) => onChange(e.currentTarget.value)}
         onKeyDown={(e) => {
-          if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+          if (e.key === "Enter" && !e.nativeEvent.isComposing && e.keyCode !== 229) {
             e.preventDefault();
             const first = document.querySelector<HTMLElement>("[data-block-id]");
             if (first) {
@@ -117,15 +129,13 @@ const PageTitle = memo(
         }}
         onPaste={(e) => {
           e.preventDefault();
-          const text = e.clipboardData.getData("text/plain").replace(/\n/g, " ");
+          const text = e.clipboardData.getData("text/plain").replace(/\r?\n/g, " ");
           document.execCommand("insertText", false, text);
         }}
-        dangerouslySetInnerHTML={{ __html: initial.current }}
       />
-    );
-  },
-  (prev, next) => prev.page.id === next.page.id,
-);
+    </h1>
+  );
+}
 
 /* ---------------- ページヘッダー ---------------- */
 

@@ -37,7 +37,12 @@ export function BlockMenu({
 
   return (
     <>
-      <div className="fixed inset-0 z-40" onMouseDown={onClose} />
+      <button
+        type="button"
+        aria-label="ブロックメニューを閉じる"
+        className="fixed inset-0 z-40"
+        onClick={onClose}
+      />
       <div
         className="pop-in fixed z-50 max-h-[60vh] overflow-y-auto rounded-lg bg-bg p-1.5"
         style={{ left, top, width, boxShadow: "var(--shadow)" }}

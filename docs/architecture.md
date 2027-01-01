@@ -84,7 +84,7 @@ sequenceDiagram
   Store->>LS: setItem (300ms デバウンス)
 ```
 
-1. **初回ロード**: `StoreProvider` の `useEffect` で LocalStorage から `AppData` を読み込む。データがなければ `lib/seed.ts` のシードデータを使う。
+1. **初回ロード**: hydration 後にマウントする `StoreProvider` の `useState` 初期化関数で LocalStorage から `AppData` を読み込む。データがなければ `lib/seed.ts` のシードデータを使う。
 2. **ユーザー操作**: UI コンポーネントが `useStore()` 経由で Store API を呼び出し、React state を更新する。
 3. **永続化**: `data` が変わるたびに 300ms デバウンス後、LocalStorage へ JSON として保存する。容量超過などのエラーは黙って無視する。
 
@@ -99,7 +99,7 @@ https://example.com/Notion/#<pageId>
 ```
 
 - `window.location.hash` を `pageId` として解釈
-- `hashchange` イベントでページ切り替え
+- `useSyncExternalStore` で `hashchange` イベントを購読してページ切り替え
 - サイドバーや検索から `openPage(id)` を呼ぶと `window.location.hash = id` を設定
 
 ハッシュベースのため、静的エクスポートでもページ遷移が可能です。サーバー側のルーティング設定は不要です。
@@ -113,7 +113,6 @@ const STORAGE_KEY = "notion-clone:data:v1";
 
 interface StoreValue {
   data: AppData;
-  loaded: boolean;
   getPage: (id: string) => Page | undefined;
   createPage: (parentId: string | null, partial?: Partial<Page>) => string;
   updatePage: (id: string, patch: Partial<Page>) => void;

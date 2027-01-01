@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useStore } from "@/lib/store";
 import { PageIcon, RestoreIcon, TrashIcon, XIcon } from "@/components/icons";
 
@@ -13,6 +13,12 @@ export function TrashPopover({
 }) {
   const { data, restorePage, destroyPage, emptyTrash } = useStore();
   const [query, setQuery] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    // ゴミ箱を明示的に開いたユーザーはすぐ検索できる。
+    inputRef.current?.focus();
+  }, []);
 
   const deleted = Object.values(data.pages)
     .filter((p) => p.deletedAt)
@@ -21,14 +27,20 @@ export function TrashPopover({
 
   return (
     <>
-      <div className="fixed inset-0 z-40" onMouseDown={onClose} />
+      <button
+        type="button"
+        aria-label="ゴミ箱を閉じる"
+        className="fixed inset-0 z-40"
+        onClick={onClose}
+      />
       <div
         className="pop-in fixed bottom-16 left-3 z-50 flex max-h-[60vh] w-[340px] max-w-[calc(100vw-24px)] flex-col rounded-lg bg-bg"
         style={{ boxShadow: "var(--shadow)" }}
       >
         <div className="flex items-center gap-2 border-b border-divider p-2.5">
           <input
-            autoFocus
+            ref={inputRef}
+            aria-label="ゴミ箱内を検索"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="ゴミ箱内を検索"
