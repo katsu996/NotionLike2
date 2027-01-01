@@ -118,6 +118,7 @@ const PageTitle = memo(
         onPaste={(e) => {
           e.preventDefault();
           const text = e.clipboardData.getData("text/plain").replace(/\n/g, " ");
+          // oxlint-disable-next-line typescript/no-deprecated -- Preserve native contentEditable editing and undo history.
           document.execCommand("insertText", false, text);
         }}
         dangerouslySetInnerHTML={{ __html: initial.current }}

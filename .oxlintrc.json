@@ -50,7 +50,39 @@
     "typescript/prefer-as-const": "error",
     "typescript/prefer-namespace-keyword": "error",
     "typescript/triple-slash-reference": "error",
-    "next-extra/no-location-assign-relative-destination": "warn"
+    "no-restricted-properties": [
+      "warn",
+      {
+        "object": "location",
+        "property": "assign",
+        "message": "Use Next.js navigation for internal pages."
+      },
+      {
+        "object": "location",
+        "property": "href",
+        "message": "Use Next.js navigation for internal pages."
+      },
+      {
+        "object": "window",
+        "property": "location",
+        "message": "Use Next.js navigation for internal pages, or reference location.hash directly for hash-only navigation."
+      },
+      {
+        "object": "globalThis",
+        "property": "location",
+        "message": "Use Next.js navigation for internal pages, or reference location.hash directly for hash-only navigation."
+      },
+      {
+        "object": "document",
+        "property": "location",
+        "message": "Use Next.js navigation for internal pages, or reference location.hash directly for hash-only navigation."
+      },
+      {
+        "object": "self",
+        "property": "location",
+        "message": "Use Next.js navigation for internal pages, or reference location.hash directly for hash-only navigation."
+      }
+    ]
   },
   "overrides": [
     {
@@ -101,7 +133,7 @@
         "react/require-render-return": "error",
         "react/refs": "off",
         "react/set-state-in-effect": "off",
-        "react-compat/no-deprecated": "error"
+        "typescript/no-deprecated": "error"
       },
       "plugins": ["import", "jsx-a11y"],
       "env": {
@@ -133,16 +165,6 @@
         "prefer-rest-params": "error",
         "prefer-spread": "error"
       }
-    }
-  ],
-  "jsPlugins": [
-    {
-      "name": "next-extra",
-      "specifier": "@next/eslint-plugin-next"
-    },
-    {
-      "name": "react-compat",
-      "specifier": "eslint-plugin-react"
     }
   ],
   "settings": {

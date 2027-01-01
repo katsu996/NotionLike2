@@ -8,7 +8,7 @@ import {
   useState,
   type ClipboardEvent,
   type FocusEvent,
-  type FormEvent,
+  type InputEvent as ReactInputEvent,
   type KeyboardEvent,
   type ReactNode,
 } from "react";
@@ -288,7 +288,7 @@ export function Editor({ page, onOpenPage }: { page: Page; onOpenPage: (id: stri
       return blocksRef.current.find((b) => b.id === id) ?? null;
     };
 
-    const onInput = (e: FormEvent<HTMLDivElement>) => {
+    const onInput = (e: ReactInputEvent<HTMLDivElement>) => {
       const el = e.currentTarget;
       const block = getBlock(e);
       if (!block) return;
@@ -297,7 +297,7 @@ export function Editor({ page, onOpenPage }: { page: Page; onOpenPage: (id: stri
         blocks.map((b) => (b.id === block.id ? { ...b, html } : b)),
       );
 
-      const native = e.nativeEvent as InputEvent;
+      const native = e.nativeEvent;
       const s = slashRef.current;
 
       // 「/」入力でメニューを開く(コードブロック内は除く)
@@ -340,6 +340,7 @@ export function Editor({ page, onOpenPage }: { page: Page; onOpenPage: (id: stri
       const el = e.currentTarget;
       const block = getBlock(e);
       if (!block) return;
+      // oxlint-disable-next-line typescript/no-deprecated -- Preserve the IME fallback for browsers that report keyCode 229.
       const composing = e.nativeEvent.isComposing || e.keyCode === 229;
 
       /* --- スラッシュメニューのキーボード操作 --- */
@@ -378,6 +379,7 @@ export function Editor({ page, onOpenPage }: { page: Page; onOpenPage: (id: stri
         const k = e.key.toLowerCase();
         if (k === "b" || k === "i" || k === "u" || (k === "s" && e.shiftKey)) {
           e.preventDefault();
+          // oxlint-disable-next-line typescript/no-deprecated -- Preserve native contentEditable editing and undo history.
           document.execCommand(
             k === "b" ? "bold" : k === "i" ? "italic" : k === "u" ? "underline" : "strikeThrough",
           );
@@ -403,6 +405,7 @@ export function Editor({ page, onOpenPage }: { page: Page; onOpenPage: (id: stri
             });
             requestFocus(para.id, "start");
           } else {
+            // oxlint-disable-next-line typescript/no-deprecated -- Preserve native contentEditable editing and undo history.
             document.execCommand("insertLineBreak");
           }
           return;
@@ -512,6 +515,7 @@ export function Editor({ page, onOpenPage }: { page: Page; onOpenPage: (id: stri
       if (e.key === "Tab") {
         e.preventDefault();
         if (block.type === "code" && !e.shiftKey) {
+          // oxlint-disable-next-line typescript/no-deprecated -- Preserve native contentEditable editing and undo history.
           document.execCommand("insertText", false, "  ");
           return;
         }
@@ -600,6 +604,7 @@ export function Editor({ page, onOpenPage }: { page: Page; onOpenPage: (id: stri
       if (!text) return;
       const lines = text.split(/\r?\n/);
       if (lines.length === 1 || block.type === "code") {
+        // oxlint-disable-next-line typescript/no-deprecated -- Preserve native contentEditable editing and undo history.
         document.execCommand("insertText", false, block.type === "code" ? text : lines.join(" "));
         // insertText は input イベントを発火するので store 更新は不要
         return;
