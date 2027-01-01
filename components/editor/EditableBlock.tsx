@@ -38,6 +38,7 @@ export const EditableBlock = memo(
       <div
         data-block-id={block.id}
         contentEditable
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Rich text needs contentEditable; textarea cannot preserve formatting, and the implicit AX role is generic.
         role="textbox"
         tabIndex={0}
         aria-label="ブロックを編集"
