@@ -83,13 +83,7 @@ const MD_SHORTCUTS: Array<[string, BlockType, Partial<Block>?]> = [
   ["---", "divider"],
 ];
 
-export function Editor({
-  page,
-  onOpenPage,
-}: {
-  page: Page;
-  onOpenPage: (id: string) => void;
-}) {
+export function Editor({ page, onOpenPage }: { page: Page; onOpenPage: (id: string) => void }) {
   const store = useStore();
   const { updateBlocks, createPage, deletePage, data } = store;
 
@@ -111,9 +105,7 @@ export function Editor({
     const req = focusReq.current;
     if (!req) return;
     focusReq.current = null;
-    const el = document.querySelector<HTMLElement>(
-      `[data-block-id="${req.id}"]`
-    );
+    const el = document.querySelector<HTMLElement>(`[data-block-id="${req.id}"]`);
     if (el) {
       el.focus();
       setCaret(el, req.pos);
@@ -129,20 +121,18 @@ export function Editor({
     (fn: (blocks: Block[]) => Block[]) => {
       updateBlocks(pageIdRef.current, fn);
     },
-    [updateBlocks]
+    [updateBlocks],
   );
 
   const patchBlock = useCallback(
     (id: string, patch: Partial<Block>, bump = false) => {
       mutate((blocks) =>
         blocks.map((b) =>
-          b.id === id
-            ? { ...b, ...patch, ...(bump ? { v: (b.v ?? 0) + 1 } : {}) }
-            : b
-        )
+          b.id === id ? { ...b, ...patch, ...(bump ? { v: (b.v ?? 0) + 1 } : {}) } : b,
+        ),
       );
     },
-    [mutate]
+    [mutate],
   );
 
   /* ---------- 表示対象ブロック(トグル折りたたみを反映) ---------- */
@@ -180,10 +170,7 @@ export function Editor({
     return map;
   }, [visibleBlocks]);
 
-  const visibleIds = useMemo(
-    () => visibleBlocks.map((b) => b.id),
-    [visibleBlocks]
-  );
+  const visibleIds = useMemo(() => visibleBlocks.map((b) => b.id), [visibleBlocks]);
 
   const prevEditable = useCallback(
     (id: string): Block | null => {
@@ -196,7 +183,7 @@ export function Editor({
       }
       return null;
     },
-    [visibleIds]
+    [visibleIds],
   );
 
   const nextEditable = useCallback(
@@ -210,7 +197,7 @@ export function Editor({
       }
       return null;
     },
-    [visibleIds]
+    [visibleIds],
   );
 
   /* ---------- スラッシュメニュー ---------- */
@@ -218,9 +205,7 @@ export function Editor({
     (def: BlockDef) => {
       const s = slashRef.current;
       if (!s) return;
-      const el = document.querySelector<HTMLElement>(
-        `[data-block-id="${s.blockId}"]`
-      );
+      const el = document.querySelector<HTMLElement>(`[data-block-id="${s.blockId}"]`);
       if (!el) {
         setSlash(null);
         return;
@@ -249,12 +234,7 @@ export function Editor({
             const i = blocks.findIndex((b) => b.id === block.id);
             const next = [...blocks];
             next[i] = { ...block, html: newHtml, v: (block.v ?? 0) + 1 };
-            next.splice(
-              i + 1,
-              0,
-              newBlock("divider", "", block.indent),
-              para
-            );
+            next.splice(i + 1, 0, newBlock("divider", "", block.indent), para);
             return next;
           });
           requestFocus(para.id, "start");
@@ -294,11 +274,11 @@ export function Editor({
           checked: false,
           collapsed: false,
         },
-        true
+        true,
       );
       requestFocus(block.id, s.deleteFrom);
     },
-    [createPage, mutate, onOpenPage, patchBlock, requestFocus]
+    [createPage, mutate, onOpenPage, patchBlock, requestFocus],
   );
 
   /* ---------- 安定なイベントハンドラー群 ---------- */
@@ -314,19 +294,14 @@ export function Editor({
       if (!block) return;
       const html = el.innerHTML;
       updateBlocks(pageIdRef.current, (blocks) =>
-        blocks.map((b) => (b.id === block.id ? { ...b, html } : b))
+        blocks.map((b) => (b.id === block.id ? { ...b, html } : b)),
       );
 
       const native = e.nativeEvent as InputEvent;
       const s = slashRef.current;
 
       // 「/」入力でメニューを開く(コードブロック内は除く)
-      if (
-        !s &&
-        block.type !== "code" &&
-        native.inputType === "insertText" &&
-        native.data === "/"
-      ) {
+      if (!s && block.type !== "code" && native.inputType === "insertText" && native.data === "/") {
         const caret = getCaretOffset(el);
         const rect = getCaretRect();
         const elRect = el.getBoundingClientRect();
@@ -365,8 +340,7 @@ export function Editor({
       const el = e.currentTarget;
       const block = getBlock(e);
       if (!block) return;
-      const composing =
-        e.nativeEvent.isComposing || e.keyCode === 229;
+      const composing = e.nativeEvent.isComposing || e.keyCode === 229;
 
       /* --- スラッシュメニューのキーボード操作 --- */
       const s = slashRef.current;
@@ -388,9 +362,7 @@ export function Editor({
           }
           if (e.key === "Enter" || e.key === "Tab") {
             e.preventDefault();
-            applySlashSelectionRef.current(
-              defs[Math.min(s.activeIndex, defs.length - 1)]
-            );
+            applySlashSelectionRef.current(defs[Math.min(s.activeIndex, defs.length - 1)]);
             return;
           }
         }
@@ -407,18 +379,10 @@ export function Editor({
         if (k === "b" || k === "i" || k === "u" || (k === "s" && e.shiftKey)) {
           e.preventDefault();
           document.execCommand(
-            k === "b"
-              ? "bold"
-              : k === "i"
-                ? "italic"
-                : k === "u"
-                  ? "underline"
-                  : "strikeThrough"
+            k === "b" ? "bold" : k === "i" ? "italic" : k === "u" ? "underline" : "strikeThrough",
           );
           updateBlocks(pageIdRef.current, (blocks) =>
-            blocks.map((b) =>
-              b.id === block.id ? { ...b, html: el.innerHTML } : b
-            )
+            blocks.map((b) => (b.id === block.id ? { ...b, html: el.innerHTML } : b)),
           );
           return;
         }
@@ -471,9 +435,7 @@ export function Editor({
 
         const { before, after } = splitHtmlAtCaret(el);
         const keepType: BlockType[] = ["todo", "bulleted", "numbered"];
-        const nType = keepType.includes(block.type)
-          ? block.type
-          : "paragraph";
+        const nType = keepType.includes(block.type) ? block.type : "paragraph";
         const nIndent =
           block.type === "toggle" && !block.collapsed
             ? Math.min(block.indent + 1, 4)
@@ -526,9 +488,7 @@ export function Editor({
           // ページブロックは Backspace では消さずにフォーカス移動のみ
           return;
         }
-        const prevEl = document.querySelector<HTMLElement>(
-          `[data-block-id="${prev.id}"]`
-        );
+        const prevEl = document.querySelector<HTMLElement>(`[data-block-id="${prev.id}"]`);
         const prevLen = prevEl?.textContent?.length ?? 0;
         const curHtml = el.innerHTML;
         mutateRef.current((blocks) => {
@@ -571,9 +531,7 @@ export function Editor({
             e.preventDefault();
             requestFocus(prev.id, "end");
             // 即時にフォーカスを移す(再レンダリング不要のため)
-            const pel = document.querySelector<HTMLElement>(
-              `[data-block-id="${prev.id}"]`
-            );
+            const pel = document.querySelector<HTMLElement>(`[data-block-id="${prev.id}"]`);
             if (pel) {
               focusReq.current = null;
               pel.focus();
@@ -588,9 +546,7 @@ export function Editor({
           const nxt = nextEditableRef.current(block.id);
           if (nxt) {
             e.preventDefault();
-            const nel = document.querySelector<HTMLElement>(
-              `[data-block-id="${nxt.id}"]`
-            );
+            const nel = document.querySelector<HTMLElement>(`[data-block-id="${nxt.id}"]`);
             if (nel) {
               nel.focus();
               setCaret(nel, "start");
@@ -629,11 +585,7 @@ export function Editor({
           requestFocus(para.id, "start");
           return;
         }
-        patchBlockRef.current(
-          block.id,
-          { type, html: rest, collapsed: false, ...extra },
-          true
-        );
+        patchBlockRef.current(block.id, { type, html: rest, collapsed: false, ...extra }, true);
         requestFocus(block.id, "start");
         return;
       }
@@ -648,11 +600,7 @@ export function Editor({
       if (!text) return;
       const lines = text.split(/\r?\n/);
       if (lines.length === 1 || block.type === "code") {
-        document.execCommand(
-          "insertText",
-          false,
-          block.type === "code" ? text : lines.join(" ")
-        );
+        document.execCommand("insertText", false, block.type === "code" ? text : lines.join(" "));
         // insertText は input イベントを発火するので store 更新は不要
         return;
       }
@@ -662,11 +610,7 @@ export function Editor({
         .slice(1, -1)
         .map((l) => newBlock("paragraph", escapeHtml(l), block.indent));
       const lastLine = lines[lines.length - 1];
-      const lastBlk = newBlock(
-        "paragraph",
-        escapeHtml(lastLine) + after,
-        block.indent
-      );
+      const lastBlk = newBlock("paragraph", escapeHtml(lastLine) + after, block.indent);
       mutateRef.current((blocks) => {
         const i = blocks.findIndex((b) => b.id === block.id);
         if (i < 0) return blocks;
@@ -706,9 +650,7 @@ export function Editor({
   nextEditableRef.current = nextEditable;
 
   /* ---------- ブロックメニューの操作 ---------- */
-  const menuBlock = menu
-    ? page.blocks.find((b) => b.id === menu.blockId)
-    : null;
+  const menuBlock = menu ? page.blocks.find((b) => b.id === menu.blockId) : null;
 
   const moveBlock = useCallback(
     (id: string, dir: -1 | 1) => {
@@ -721,7 +663,7 @@ export function Editor({
         return next;
       });
     },
-    [mutate]
+    [mutate],
   );
 
   const deleteBlock = useCallback(
@@ -735,7 +677,7 @@ export function Editor({
         return next.length > 0 ? next : [newBlock("paragraph")];
       });
     },
-    [deletePage, mutate]
+    [deletePage, mutate],
   );
 
   const duplicateBlock = useCallback(
@@ -749,7 +691,7 @@ export function Editor({
         return next;
       });
     },
-    [mutate]
+    [mutate],
   );
 
   /* ---------- ドラッグ&ドロップ ---------- */
@@ -774,14 +716,8 @@ export function Editor({
   const handleTailClick = useCallback(() => {
     const blocks = blocksRef.current;
     const last = blocks[blocks.length - 1];
-    if (
-      last &&
-      last.type === "paragraph" &&
-      isEmptyHtml(last.html)
-    ) {
-      const el = document.querySelector<HTMLElement>(
-        `[data-block-id="${last.id}"]`
-      );
+    if (last && last.type === "paragraph" && isEmptyHtml(last.html)) {
+      const el = document.querySelector<HTMLElement>(`[data-block-id="${last.id}"]`);
       if (el) {
         el.focus();
         setCaret(el, "end");
@@ -796,11 +732,7 @@ export function Editor({
   /* ---------- ブロック挿入(+ ボタン) ---------- */
   const insertBelow = useCallback(
     (id: string) => {
-      const nb = newBlock(
-        "paragraph",
-        "",
-        blocksRef.current.find((b) => b.id === id)?.indent ?? 0
-      );
+      const nb = newBlock("paragraph", "", blocksRef.current.find((b) => b.id === id)?.indent ?? 0);
       mutate((blocks) => {
         const i = blocks.findIndex((b) => b.id === id);
         if (i < 0) return blocks;
@@ -810,7 +742,7 @@ export function Editor({
       });
       requestFocus(nb.id, "start");
     },
-    [mutate, requestFocus]
+    [mutate, requestFocus],
   );
 
   /* ---------- レンダリング ---------- */
@@ -838,24 +770,12 @@ export function Editor({
           onDrop={handleDrop}
           onOpenMenu={(x, y) => setMenu({ blockId: block.id, x, y })}
           onInsertBelow={() => insertBelow(block.id)}
-          onToggleChecked={() =>
-            patchBlock(block.id, { checked: !block.checked })
-          }
-          onToggleCollapsed={() =>
-            patchBlock(block.id, { collapsed: !block.collapsed })
-          }
+          onToggleChecked={() => patchBlock(block.id, { checked: !block.checked })}
+          onToggleCollapsed={() => patchBlock(block.id, { collapsed: !block.collapsed })}
           onOpenPage={onOpenPage}
-          childTitle={
-            block.pageId
-              ? data.pages[block.pageId]?.title ?? null
-              : null
-          }
-          childIcon={
-            block.pageId ? data.pages[block.pageId]?.icon ?? "" : ""
-          }
-          childDeleted={
-            block.pageId ? !!data.pages[block.pageId]?.deletedAt : false
-          }
+          childTitle={block.pageId ? (data.pages[block.pageId]?.title ?? null) : null}
+          childIcon={block.pageId ? (data.pages[block.pageId]?.icon ?? "") : ""}
+          childDeleted={block.pageId ? !!data.pages[block.pageId]?.deletedAt : false}
         />
       ))}
 
@@ -881,9 +801,7 @@ export function Editor({
           onDelete={() => deleteBlock(menuBlock.id)}
           onDuplicate={() => duplicateBlock(menuBlock.id)}
           onMove={(dir) => moveBlock(menuBlock.id, dir)}
-          onTurnInto={(type) =>
-            patchBlock(menuBlock.id, { type, collapsed: false }, false)
-          }
+          onTurnInto={(type) => patchBlock(menuBlock.id, { type, collapsed: false }, false)}
         />
       )}
     </div>
@@ -953,9 +871,7 @@ function BlockRow({
   })();
 
   const placeholder =
-    block.type === "paragraph"
-      ? "「/」でコマンドを呼び出す"
-      : PLACEHOLDERS[block.type] || "";
+    block.type === "paragraph" ? "「/」でコマンドを呼び出す" : PLACEHOLDERS[block.type] || "";
 
   const marginTop = (() => {
     switch (block.type) {
@@ -973,9 +889,7 @@ function BlockRow({
   const editable = (
     <EditableBlock
       block={block}
-      className={`${contentClass} ${
-        block.type === "paragraph" ? "ph-on-focus" : ""
-      }`}
+      className={`${contentClass} ${block.type === "paragraph" ? "ph-on-focus" : ""}`}
       placeholder={placeholder}
       handlers={handlers}
     />
@@ -991,24 +905,23 @@ function BlockRow({
       );
       break;
     case "page":
-      body = childDeleted || !block.pageId ? (
-        <div className="flex items-center gap-2 py-1 text-muted line-through">
-          <PageIcon size={18} />
-          <span>{childTitle || "無題"}(削除済み)</span>
-        </div>
-      ) : (
-        <button
-          className="flex w-full items-center gap-2 rounded px-1 py-1 text-left hover:bg-hover"
-          onClick={() => block.pageId && onOpenPage(block.pageId)}
-        >
-          <span className="flex w-5 justify-center text-lg leading-none">
-            {childIcon || <PageIcon size={18} className="text-muted" />}
-          </span>
-          <span className="border-b border-faint font-medium">
-            {childTitle || "無題"}
-          </span>
-        </button>
-      );
+      body =
+        childDeleted || !block.pageId ? (
+          <div className="flex items-center gap-2 py-1 text-muted line-through">
+            <PageIcon size={18} />
+            <span>{childTitle || "無題"}(削除済み)</span>
+          </div>
+        ) : (
+          <button
+            className="flex w-full items-center gap-2 rounded px-1 py-1 text-left hover:bg-hover"
+            onClick={() => block.pageId && onOpenPage(block.pageId)}
+          >
+            <span className="flex w-5 justify-center text-lg leading-none">
+              {childIcon || <PageIcon size={18} className="text-muted" />}
+            </span>
+            <span className="border-b border-faint font-medium">{childTitle || "無題"}</span>
+          </button>
+        );
       break;
     case "todo":
       body = (
@@ -1020,9 +933,7 @@ function BlockRow({
           >
             <span
               className={`flex h-4 w-4 items-center justify-center rounded-sm border text-[10px] text-white transition-colors ${
-                block.checked
-                  ? "border-accent bg-accent"
-                  : "border-[currentColor] text-transparent"
+                block.checked ? "border-accent bg-accent" : "border-[currentColor] text-transparent"
               }`}
             >
               ✓
@@ -1060,11 +971,7 @@ function BlockRow({
             className="mt-[5px] flex h-5 w-5 flex-none items-center justify-center rounded hover:bg-hover"
             onClick={onToggleCollapsed}
           >
-            <span
-              className={`text-xs transition-transform ${
-                block.collapsed ? "" : "rotate-90"
-              }`}
-            >
+            <span className={`text-xs transition-transform ${block.collapsed ? "" : "rotate-90"}`}>
               ▶
             </span>
           </button>
@@ -1073,11 +980,7 @@ function BlockRow({
       );
       break;
     case "quote":
-      body = (
-        <div className="my-0.5 flex w-full border-l-[3px] border-ink pl-3.5">
-          {editable}
-        </div>
-      );
+      body = <div className="my-0.5 flex w-full border-l-[3px] border-ink pl-3.5">{editable}</div>;
       break;
     case "callout":
       body = (
@@ -1088,11 +991,7 @@ function BlockRow({
       );
       break;
     case "code":
-      body = (
-        <div className="my-1 w-full rounded-md bg-code px-4 py-3.5">
-          {editable}
-        </div>
-      );
+      body = <div className="my-1 w-full rounded-md bg-code px-4 py-3.5">{editable}</div>;
       break;
     default:
       body = editable;
@@ -1109,10 +1008,7 @@ function BlockRow({
         e.preventDefault();
         const rect = e.currentTarget.getBoundingClientRect();
         const after = e.clientY > rect.top + rect.height / 2;
-        if (
-          drag.overId !== block.id ||
-          drag.after !== after
-        ) {
+        if (drag.overId !== block.id || drag.after !== after) {
           setDrag({ ...drag, overId: block.id, after });
         }
       }}
@@ -1134,9 +1030,7 @@ function BlockRow({
       {/* ホバーコントロール(+ とドラッグハンドル) */}
       <div
         className={`absolute -left-11 top-1/2 flex h-6 -translate-y-1/2 items-center text-faint transition-opacity max-sm:-left-9 ${
-          focused
-            ? "opacity-100"
-            : "opacity-0 group-hover:opacity-100"
+          focused ? "opacity-100" : "opacity-0 group-hover:opacity-100"
         }`}
         contentEditable={false}
       >

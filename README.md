@@ -65,3 +65,17 @@ NEXT_PUBLIC_BASE_PATH=/NotionLike2 pnpm run build
 ## 開発者向けドキュメント
 
 アーキテクチャ・データモデル・コンポーネント構成・拡張ガイドは [docs/](docs/README.md) を参照してください。
+
+## 品質チェック
+
+Oxlint と Oxfmt を使用します。Next.js・React・TypeScript の既存ルールと、非制御エディタの refs / set-state-in-effect の例外を維持しています。Next の未移植ルールは公式 Next プラグインを Oxlint JS bridge から実行し、React の deprecated ルールも React プラグインを同じ bridge で実行します（ESLint CLI は実行しません）。React Compiler の config/gating は Oxlint の固定設定のため不要です。
+
+```sh
+pnpm lint
+pnpm format
+pnpm format:check
+pnpm type-check
+pnpm build
+```
+
+ブラウザ確認は静的エクスポート out をローカル HTTP サーバーで公開し、`pnpm exec playwright install chromium` の後 `SMOKE_BASE_URL=http://localhost:3100 pnpm test:e2e` を実行します。

@@ -42,9 +42,7 @@ export function SlashMenu({ x, y, query, activeIndex, onSelect, onHover }: Props
       }}
       onMouseDown={(e) => e.preventDefault()}
     >
-      <div className="px-3.5 pb-1.5 pt-0.5 text-xs font-medium text-muted">
-        ベーシック
-      </div>
+      <div className="px-3.5 pb-1.5 pt-0.5 text-xs font-medium text-muted">ベーシック</div>
       {defs.map((def, i) => (
         <button
           key={def.type}
@@ -60,9 +58,7 @@ export function SlashMenu({ x, y, query, activeIndex, onSelect, onHover }: Props
           </span>
           <span className="min-w-0">
             <span className="block truncate text-sm text-ink">{def.label}</span>
-            <span className="block truncate text-xs text-muted">
-              {def.description}
-            </span>
+            <span className="block truncate text-xs text-muted">{def.description}</span>
           </span>
         </button>
       ))}

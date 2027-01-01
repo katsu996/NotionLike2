@@ -41,12 +41,9 @@ function TreeItem({
   onOpenPage: (id: string) => void;
 }) {
   const store = useStore();
-  const { data, createPage, deletePage, duplicatePage, toggleFavorite } =
-    store;
+  const { data, createPage, deletePage, duplicatePage, toggleFavorite } = store;
   const [expanded, setExpanded] = useState(false);
-  const [menuPos, setMenuPos] = useState<{ x: number; y: number } | null>(
-    null
-  );
+  const [menuPos, setMenuPos] = useState<{ x: number; y: number } | null>(null);
 
   const children = page.childIds
     .map((id) => data.pages[id])
@@ -58,9 +55,7 @@ function TreeItem({
     <div>
       <div
         className={`group flex h-[30px] cursor-pointer items-center gap-1 rounded-md pr-1 text-sm transition-colors ${
-          active
-            ? "bg-active font-medium text-ink"
-            : "text-muted hover:bg-hover"
+          active ? "bg-active font-medium text-ink" : "text-muted hover:bg-hover"
         }`}
         style={{ paddingLeft: 8 + depth * 14 }}
         onClick={() => onOpenPage(page.id)}
@@ -81,9 +76,7 @@ function TreeItem({
         <span className="flex w-5 flex-none items-center justify-center text-base leading-none">
           {page.icon || <PageIcon size={15} />}
         </span>
-        <span className="min-w-0 flex-1 truncate">
-          {page.title || "無題"}
-        </span>
+        <span className="min-w-0 flex-1 truncate">{page.title || "無題"}</span>
         <span className="hidden flex-none items-center gap-0.5 group-hover:flex">
           <button
             aria-label="メニュー"
@@ -113,10 +106,7 @@ function TreeItem({
 
       {menuPos && (
         <>
-          <div
-            className="fixed inset-0 z-40"
-            onMouseDown={() => setMenuPos(null)}
-          />
+          <div className="fixed inset-0 z-40" onMouseDown={() => setMenuPos(null)} />
           <div
             className="pop-in fixed z-50 w-[200px] rounded-lg bg-bg p-1.5"
             style={{
@@ -202,13 +192,9 @@ export function Sidebar({
     .map((id) => data.pages[id])
     .filter((p): p is Page => !!p && !p.deletedAt);
 
-  const favorites = Object.values(data.pages).filter(
-    (p) => p.favorite && !p.deletedAt
-  );
+  const favorites = Object.values(data.pages).filter((p) => p.favorite && !p.deletedAt);
 
-  const trashCount = Object.values(data.pages).filter(
-    (p) => p.deletedAt
-  ).length;
+  const trashCount = Object.values(data.pages).filter((p) => p.deletedAt).length;
 
   const navItem =
     "flex h-[30px] w-full items-center gap-2 rounded-md px-2 text-sm text-muted transition-colors hover:bg-hover";
@@ -221,9 +207,7 @@ export function Sidebar({
           <span className="flex h-5 w-5 flex-none items-center justify-center rounded bg-ink text-xs font-bold text-bg">
             N
           </span>
-          <span className="truncate text-sm font-medium text-ink">
-            マイワークスペース
-          </span>
+          <span className="truncate text-sm font-medium text-ink">マイワークスペース</span>
         </div>
         <button
           aria-label="サイドバーを閉じる"
@@ -241,10 +225,7 @@ export function Sidebar({
           検索
           <span className="ml-auto text-xs text-faint">Ctrl+K</span>
         </button>
-        <button
-          className={navItem}
-          onClick={() => onOpenPage(createPage(null))}
-        >
+        <button className={navItem} onClick={() => onOpenPage(createPage(null))}>
           <PlusIcon size={15} />
           新規ページ
         </button>
@@ -254,9 +235,7 @@ export function Sidebar({
       <div className="flex-1 overflow-y-auto px-2 pb-2">
         {favorites.length > 0 && (
           <>
-            <div className="px-2 pb-1 pt-2 text-xs font-medium text-faint">
-              お気に入り
-            </div>
+            <div className="px-2 pb-1 pt-2 text-xs font-medium text-faint">お気に入り</div>
             {favorites.map((p) => (
               <TreeItem
                 key={`fav-${p.id}`}
@@ -269,9 +248,7 @@ export function Sidebar({
           </>
         )}
 
-        <div className="px-2 pb-1 pt-2 text-xs font-medium text-faint">
-          プライベート
-        </div>
+        <div className="px-2 pb-1 pt-2 text-xs font-medium text-faint">プライベート</div>
         {rootPages.map((p) => (
           <TreeItem
             key={p.id}
@@ -305,12 +282,7 @@ export function Sidebar({
           {isDark ? <SunIcon size={15} /> : <MoonIcon size={15} />}
           {isDark ? "ライトモード" : "ダークモード"}
         </button>
-        {trashOpen && (
-          <TrashPopover
-            onClose={() => setTrashOpen(false)}
-            onOpenPage={onOpenPage}
-          />
-        )}
+        {trashOpen && <TrashPopover onClose={() => setTrashOpen(false)} onOpenPage={onOpenPage} />}
       </div>
     </aside>
   );

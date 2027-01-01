@@ -107,9 +107,7 @@ export function filterBlockDefs(query: string): BlockDef[] {
   const q = query.trim().toLowerCase();
   if (!q) return BLOCK_DEFS;
   return BLOCK_DEFS.filter(
-    (d) =>
-      d.label.toLowerCase().includes(q) ||
-      d.keywords.some((k) => k.includes(q))
+    (d) => d.label.toLowerCase().includes(q) || d.keywords.some((k) => k.includes(q)),
   );
 }
 

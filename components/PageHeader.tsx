@@ -31,9 +31,7 @@ function EmojiPicker({
           <div className="flex gap-1">
             <button
               className="rounded px-2 py-0.5 text-xs text-muted hover:bg-hover"
-              onClick={() =>
-                onSelect(EMOJIS[Math.floor(Math.random() * EMOJIS.length)])
-              }
+              onClick={() => onSelect(EMOJIS[Math.floor(Math.random() * EMOJIS.length)])}
             >
               ランダム
             </button>
@@ -77,9 +75,7 @@ function CoverPicker({
         className="pop-in absolute right-0 top-full z-50 mt-1 w-[280px] rounded-lg bg-bg p-3"
         style={{ boxShadow: "var(--shadow)" }}
       >
-        <div className="mb-2 text-xs font-medium text-muted">
-          カラー&グラデーション
-        </div>
+        <div className="mb-2 text-xs font-medium text-muted">カラー&グラデーション</div>
         <div className="grid grid-cols-4 gap-2">
           {COVER_KEYS.map((key) => (
             <button
@@ -99,13 +95,7 @@ function CoverPicker({
 /* ---------------- タイトル(非制御 contentEditable) ---------------- */
 
 const PageTitle = memo(
-  function PageTitle({
-    page,
-    onChange,
-  }: {
-    page: Page;
-    onChange: (title: string) => void;
-  }) {
+  function PageTitle({ page, onChange }: { page: Page; onChange: (title: string) => void }) {
     const initial = useRef(page.title);
     return (
       <h1
@@ -127,16 +117,14 @@ const PageTitle = memo(
         }}
         onPaste={(e) => {
           e.preventDefault();
-          const text = e.clipboardData
-            .getData("text/plain")
-            .replace(/\n/g, " ");
+          const text = e.clipboardData.getData("text/plain").replace(/\n/g, " ");
           document.execCommand("insertText", false, text);
         }}
         dangerouslySetInnerHTML={{ __html: initial.current }}
       />
     );
   },
-  (prev, next) => prev.page.id === next.page.id
+  (prev, next) => prev.page.id === next.page.id,
 );
 
 /* ---------------- ページヘッダー ---------------- */

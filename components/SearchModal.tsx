@@ -97,9 +97,7 @@ export function SearchModal({
 
         <div className="flex-1 overflow-y-auto p-1.5">
           {results.length === 0 ? (
-            <div className="py-10 text-center text-sm text-faint">
-              結果が見つかりません
-            </div>
+            <div className="py-10 text-center text-sm text-faint">結果が見つかりません</div>
           ) : (
             results.map((r, i) => {
               const crumbs = getBreadcrumbs(data, r.page.id);
@@ -117,18 +115,14 @@ export function SearchModal({
                   onClick={() => open(r.page.id)}
                 >
                   <span className="flex w-6 flex-none justify-center text-lg">
-                    {r.page.icon || (
-                      <PageIcon size={17} className="text-muted" />
-                    )}
+                    {r.page.icon || <PageIcon size={17} className="text-muted" />}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm text-ink">
                       {r.page.title || "無題"}
                     </span>
                     {(path || r.snippet) && (
-                      <span className="block truncate text-xs text-muted">
-                        {r.snippet || path}
-                      </span>
+                      <span className="block truncate text-xs text-muted">{r.snippet || path}</span>
                     )}
                   </span>
                 </button>

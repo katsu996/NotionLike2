@@ -85,9 +85,7 @@ function App() {
     if (!loaded) return;
     if (current && !current.deletedAt) return;
     if (current?.deletedAt) return; // 削除済みページはバナー付きで表示
-    const firstRoot = data.rootIds
-      .map((id) => data.pages[id])
-      .find((p) => p && !p.deletedAt);
+    const firstRoot = data.rootIds.map((id) => data.pages[id]).find((p) => p && !p.deletedAt);
     if (firstRoot) {
       openPage(firstRoot.id);
     } else {
@@ -110,10 +108,7 @@ function App() {
       {/* サイドバー */}
       {sidebarOpen && (
         <>
-          <div
-            className="fixed inset-0 z-30 bg-black/40 sm:hidden"
-            onClick={toggleSidebar}
-          />
+          <div className="fixed inset-0 z-30 bg-black/40 sm:hidden" onClick={toggleSidebar} />
           <div className="fixed inset-y-0 left-0 z-40 w-[272px] border-r border-divider sm:static sm:z-auto sm:w-60 sm:flex-none">
             <Sidebar
               currentPageId={currentPageId}
@@ -157,11 +152,7 @@ function App() {
             )}
             <PageHeader page={current} />
             <div className="mx-auto w-full max-w-[760px] px-12 pt-3 max-sm:px-10">
-              <Editor
-                key={current.id}
-                page={current}
-                onOpenPage={openPage}
-              />
+              <Editor key={current.id} page={current} onOpenPage={openPage} />
             </div>
           </div>
         ) : (
@@ -171,12 +162,7 @@ function App() {
         )}
       </main>
 
-      {searchOpen && (
-        <SearchModal
-          onClose={() => setSearchOpen(false)}
-          onOpenPage={openPage}
-        />
-      )}
+      {searchOpen && <SearchModal onClose={() => setSearchOpen(false)} onOpenPage={openPage} />}
     </div>
   );
 }

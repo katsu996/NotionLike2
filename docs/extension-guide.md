@@ -14,11 +14,11 @@
 export type BlockType =
   | "paragraph"
   // ... 既存の種別
-  | "myBlock";  // 追加
+  | "myBlock"; // 追加
 
 export interface Block {
   // ... 既存フィールド
-  myField?: string;  // 必要な場合のみ
+  myField?: string; // 必要な場合のみ
 }
 ```
 
@@ -137,7 +137,7 @@ interface StoreValue {
 const myAction = useCallback((id: string) => {
   setData((d) => {
     // イミュータブルな更新
-    return { ...d, /* ... */ };
+    return { ...d /* ... */ };
   });
 }, []);
 ```
@@ -150,7 +150,7 @@ const value = useMemo<StoreValue>(
     // ... 既存
     myAction,
   }),
-  [/* ... 既存の依存 + myAction */]
+  [/* ... 既存の依存 + myAction */],
 );
 ```
 
@@ -176,8 +176,7 @@ const STORAGE_KEY = "notion-clone:data:v2";
 const LEGACY_KEY = "notion-clone:data:v1";
 
 // useEffect 内で:
-const raw = localStorage.getItem(STORAGE_KEY)
-  ?? migrateFromV1(localStorage.getItem(LEGACY_KEY));
+const raw = localStorage.getItem(STORAGE_KEY) ?? migrateFromV1(localStorage.getItem(LEGACY_KEY));
 ```
 
 ---
@@ -186,12 +185,12 @@ const raw = localStorage.getItem(STORAGE_KEY)
 
 機能追加時に守るべき制約です。
 
-| 制約 | 対処 |
-|------|------|
-| サーバー API が使えない | すべてクライアント側で完結させる |
-| SSR で LocalStorage にアクセスできない | `useEffect` 内でのみ読み書き |
-| 動的ルートのサーバー生成不可 | ハッシュルーティング（`#pageId`）を維持 |
-| `next/image` 最適化不可 | `<img>` または `unoptimized: true` |
+| 制約                                   | 対処                                    |
+| -------------------------------------- | --------------------------------------- |
+| サーバー API が使えない                | すべてクライアント側で完結させる        |
+| SSR で LocalStorage にアクセスできない | `useEffect` 内でのみ読み書き            |
+| 動的ルートのサーバー生成不可           | ハッシュルーティング（`#pageId`）を維持 |
+| `next/image` 最適化不可                | `<img>` または `unoptimized: true`      |
 
 新しい Next.js ページを追加する場合も、`output: "export"` と整合するよう静的にビルド可能であることを確認してください。
 

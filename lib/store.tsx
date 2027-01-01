@@ -81,32 +81,26 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     };
   }, [data, loaded]);
 
-  const getPage = useCallback(
-    (id: string) => data.pages[id],
-    [data]
-  );
+  const getPage = useCallback((id: string) => data.pages[id], [data]);
 
-  const createPage = useCallback(
-    (parentId: string | null, partial?: Partial<Page>) => {
-      const page = { ...createEmptyPage(parentId), ...partial };
-      setData((d) => {
-        const pages = { ...d.pages, [page.id]: page };
-        let rootIds = d.rootIds;
-        if (parentId && pages[parentId]) {
-          pages[parentId] = {
-            ...pages[parentId],
-            childIds: [...pages[parentId].childIds, page.id],
-          };
-        } else {
-          page.parentId = null;
-          rootIds = [...d.rootIds, page.id];
-        }
-        return { pages, rootIds };
-      });
-      return page.id;
-    },
-    []
-  );
+  const createPage = useCallback((parentId: string | null, partial?: Partial<Page>) => {
+    const page = { ...createEmptyPage(parentId), ...partial };
+    setData((d) => {
+      const pages = { ...d.pages, [page.id]: page };
+      let rootIds = d.rootIds;
+      if (parentId && pages[parentId]) {
+        pages[parentId] = {
+          ...pages[parentId],
+          childIds: [...pages[parentId].childIds, page.id],
+        };
+      } else {
+        page.parentId = null;
+        rootIds = [...d.rootIds, page.id];
+      }
+      return { pages, rootIds };
+    });
+    return page.id;
+  }, []);
 
   const updatePage = useCallback((id: string, patch: Partial<Page>) => {
     setData((d) => {
@@ -122,26 +116,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const updateBlocks = useCallback(
-    (pageId: string, updater: (blocks: Block[]) => Block[]) => {
-      setData((d) => {
-        const page = d.pages[pageId];
-        if (!page) return d;
-        return {
-          ...d,
-          pages: {
-            ...d.pages,
-            [pageId]: {
-              ...page,
-              blocks: updater(page.blocks),
-              updatedAt: Date.now(),
-            },
+  const updateBlocks = useCallback((pageId: string, updater: (blocks: Block[]) => Block[]) => {
+    setData((d) => {
+      const page = d.pages[pageId];
+      if (!page) return d;
+      return {
+        ...d,
+        pages: {
+          ...d.pages,
+          [pageId]: {
+            ...page,
+            blocks: updater(page.blocks),
+            updatedAt: Date.now(),
           },
-        };
-      });
-    },
-    []
-  );
+        },
+      };
+    });
+  }, []);
 
   const deletePage = useCallback((id: string) => {
     setData((d) => {
@@ -211,7 +202,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const deleted = new Set(
         Object.values(d.pages)
           .filter((p) => p.deletedAt)
-          .map((p) => p.id)
+          .map((p) => p.id),
       );
       if (deleted.size === 0) return d;
       const pages: AppData["pages"] = {};
@@ -229,62 +220,54 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const duplicatePage = useCallback(
-    (id: string): string | null => {
-      let newId: string | null = null;
-      setData((d) => {
-        const src = d.pages[id];
-        if (!src) return d;
-        const ids = collectSubtree(d, id);
-        const idMap = new Map<string, string>();
-        ids.forEach((oldId) => idMap.set(oldId, uid()));
-        newId = idMap.get(id)!;
+  const duplicatePage = useCallback((id: string): string | null => {
+    let newId: string | null = null;
+    setData((d) => {
+      const src = d.pages[id];
+      if (!src) return d;
+      const ids = collectSubtree(d, id);
+      const idMap = new Map<string, string>();
+      ids.forEach((oldId) => idMap.set(oldId, uid()));
+      newId = idMap.get(id)!;
 
-        const pages = { ...d.pages };
-        const now = Date.now();
-        ids.forEach((oldId) => {
-          const p = d.pages[oldId];
-          const copy: Page = {
-            ...p,
-            id: idMap.get(oldId)!,
-            title: oldId === id ? `${p.title || "無題"} (コピー)` : p.title,
-            parentId:
-              oldId === id
-                ? p.parentId
-                : idMap.get(p.parentId || "") || p.parentId,
-            childIds: p.childIds.map((c) => idMap.get(c) || c),
-            favorite: false,
-            createdAt: now,
-            updatedAt: now,
-            blocks: p.blocks.map((blk) => ({
-              ...blk,
-              id: uid(),
-              pageId: blk.pageId
-                ? idMap.get(blk.pageId) || blk.pageId
-                : undefined,
-            })),
-          };
-          pages[copy.id] = copy;
-        });
-
-        let rootIds = d.rootIds;
-        if (src.parentId && pages[src.parentId]) {
-          const parent = pages[src.parentId];
-          const idx = parent.childIds.indexOf(id);
-          const childIds = [...parent.childIds];
-          childIds.splice(idx + 1, 0, newId!);
-          pages[src.parentId] = { ...parent, childIds };
-        } else {
-          const idx = d.rootIds.indexOf(id);
-          rootIds = [...d.rootIds];
-          rootIds.splice(idx + 1, 0, newId!);
-        }
-        return { pages, rootIds };
+      const pages = { ...d.pages };
+      const now = Date.now();
+      ids.forEach((oldId) => {
+        const p = d.pages[oldId];
+        const copy: Page = {
+          ...p,
+          id: idMap.get(oldId)!,
+          title: oldId === id ? `${p.title || "無題"} (コピー)` : p.title,
+          parentId: oldId === id ? p.parentId : idMap.get(p.parentId || "") || p.parentId,
+          childIds: p.childIds.map((c) => idMap.get(c) || c),
+          favorite: false,
+          createdAt: now,
+          updatedAt: now,
+          blocks: p.blocks.map((blk) => ({
+            ...blk,
+            id: uid(),
+            pageId: blk.pageId ? idMap.get(blk.pageId) || blk.pageId : undefined,
+          })),
+        };
+        pages[copy.id] = copy;
       });
-      return newId;
-    },
-    []
-  );
+
+      let rootIds = d.rootIds;
+      if (src.parentId && pages[src.parentId]) {
+        const parent = pages[src.parentId];
+        const idx = parent.childIds.indexOf(id);
+        const childIds = [...parent.childIds];
+        childIds.splice(idx + 1, 0, newId!);
+        pages[src.parentId] = { ...parent, childIds };
+      } else {
+        const idx = d.rootIds.indexOf(id);
+        rootIds = [...d.rootIds];
+        rootIds.splice(idx + 1, 0, newId!);
+      }
+      return { pages, rootIds };
+    });
+    return newId;
+  }, []);
 
   const toggleFavorite = useCallback((id: string) => {
     setData((d) => {
@@ -325,12 +308,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       emptyTrash,
       duplicatePage,
       toggleFavorite,
-    ]
+    ],
   );
 
-  return (
-    <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
-  );
+  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 
 export function useStore(): StoreValue {
