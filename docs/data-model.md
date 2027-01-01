@@ -156,9 +156,9 @@ AppData
 | ------------------------------ | ------------------------------------------------------ |
 | `getBreadcrumbs(data, pageId)` | 先祖から自分までの `Page[]` を返す（パンくずリスト用） |
 
-### loaded フラグ
+### hydration 境界
 
-`StoreProvider` は初回 LocalStorage 読み込みが完了するまで `loaded: false` です。`app/page.tsx` は `loaded` が `true` になるまでローディング画面を表示します。
+`app/page.tsx` は静的エクスポート時にローディング画面を表示し、ブラウザへの hydration 後に `StoreProvider` をマウントします。初回データは `useState` の初期化関数で LocalStorage から読み込みます。
 
 ## LocalStorage スキーマ
 

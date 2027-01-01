@@ -18,7 +18,6 @@ const STORAGE_KEY = "notion-clone:data:v1";
 
 interface StoreValue {
   data: AppData;
-  loaded: boolean;
   getPage: (id: string) => Page | undefined;
   createPage: (parentId: string | null, partial?: Partial<Page>) => string;
   updatePage: (id: string, patch: Partial<Page>) => void;
@@ -45,29 +44,23 @@ function collectSubtree(data: AppData, rootId: string): string[] {
   return ids;
 }
 
-export function StoreProvider({ children }: { children: ReactNode }) {
-  const [data, setData] = useState<AppData>({ pages: {}, rootIds: [] });
-  const [loaded, setLoaded] = useState(false);
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+function readStoredData(): AppData {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw) as AppData;
+  } catch {
+    // 保存済みデータを読めない場合は従来どおりシードを使う。
+  }
+  return createSeedData();
+}
 
-  // 初回ロード(静的エクスポートのため client 側でのみ実行)
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        setData(JSON.parse(raw) as AppData);
-      } else {
-        setData(createSeedData());
-      }
-    } catch {
-      setData(createSeedData());
-    }
-    setLoaded(true);
-  }, []);
+export function StoreProvider({ children }: { children: ReactNode }) {
+  // Home の hydration 境界より後に初めてマウントされる。
+  const [data, setData] = useState(readStoredData);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // デバウンス保存
   useEffect(() => {
-    if (!loaded) return;
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
       try {
@@ -79,7 +72,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return () => {
       if (saveTimer.current) clearTimeout(saveTimer.current);
     };
-  }, [data, loaded]);
+  }, [data]);
 
   const getPage = useCallback((id: string) => data.pages[id], [data]);
 
@@ -283,7 +276,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const value = useMemo<StoreValue>(
     () => ({
       data,
-      loaded,
       getPage,
       createPage,
       updatePage,
@@ -297,7 +289,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }),
     [
       data,
-      loaded,
       getPage,
       createPage,
       updatePage,

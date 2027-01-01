@@ -113,7 +113,6 @@ const STORAGE_KEY = "notion-clone:data:v1";
 
 interface StoreValue {
   data: AppData;
-  loaded: boolean;
   getPage: (id: string) => Page | undefined;
   createPage: (parentId: string | null, partial?: Partial<Page>) => string;
   updatePage: (id: string, patch: Partial<Page>) => void;

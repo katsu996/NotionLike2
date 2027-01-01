@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { StoreProvider, useStore } from "@/lib/store";
 import { Sidebar } from "@/components/Sidebar";
 import { Topbar } from "@/components/Topbar";
@@ -15,31 +15,32 @@ function isMobile() {
   return typeof window !== "undefined" && window.innerWidth < 640;
 }
 
+function subscribeHashChange(notify: () => void) {
+  window.addEventListener("hashchange", notify);
+  return () => window.removeEventListener("hashchange", notify);
+}
+
+function readHash() {
+  try {
+    return decodeURIComponent(window.location.hash.slice(1)) || null;
+  } catch {
+    return null;
+  }
+}
+
+const emptyHash = () => null;
+const subscribeHydration = () => () => {};
+const clientSnapshot = () => true;
+const serverSnapshot = () => false;
+
 function App() {
-  const store = useStore();
-  const { data, loaded, createPage, restorePage, destroyPage } = store;
-
-  const [currentPageId, setCurrentPageId] = useState<string | null>(null);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { data, createPage, restorePage, destroyPage } = useStore();
+  const requestedPageId = useSyncExternalStore(subscribeHashChange, readHash, emptyHash);
+  const [sidebarOpen, setSidebarOpen] = useState(
+    () => !isMobile() && localStorage.getItem(SIDEBAR_KEY) !== "closed",
+  );
   const [searchOpen, setSearchOpen] = useState(false);
-  const [isDark, setIsDark] = useState(false);
-
-  /* ---------- 初期化(ハッシュ・サイドバー・テーマ) ---------- */
-  useEffect(() => {
-    const applyHash = () => {
-      const id = decodeURIComponent(window.location.hash.slice(1));
-      setCurrentPageId(id || null);
-    };
-    applyHash();
-    window.addEventListener("hashchange", applyHash);
-
-    if (!isMobile()) {
-      setSidebarOpen(localStorage.getItem(SIDEBAR_KEY) !== "closed");
-    }
-    setIsDark(document.documentElement.classList.contains("dark"));
-
-    return () => window.removeEventListener("hashchange", applyHash);
-  }, []);
+  const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains("dark"));
 
   /* ---------- Ctrl/⌘+K で検索 ---------- */
   useEffect(() => {
@@ -55,60 +56,56 @@ function App() {
 
   const openPage = useCallback((id: string) => {
     window.location.hash = id;
-    setCurrentPageId(id);
     if (isMobile()) setSidebarOpen(false);
   }, []);
 
   const toggleSidebar = useCallback(() => {
-    setSidebarOpen((v) => {
-      const next = !v;
-      if (!isMobile()) {
-        localStorage.setItem(SIDEBAR_KEY, next ? "open" : "closed");
-      }
-      return next;
-    });
-  }, []);
+    const next = !sidebarOpen;
+    setSidebarOpen(next);
+    if (!isMobile()) localStorage.setItem(SIDEBAR_KEY, next ? "open" : "closed");
+  }, [sidebarOpen]);
 
   const toggleTheme = useCallback(() => {
-    setIsDark((v) => {
-      const next = !v;
-      document.documentElement.classList.toggle("dark", next);
-      localStorage.setItem(THEME_KEY, next ? "dark" : "light");
-      return next;
-    });
-  }, []);
+    const next = !isDark;
+    setIsDark(next);
+    document.documentElement.classList.toggle("dark", next);
+    localStorage.setItem(THEME_KEY, next ? "dark" : "light");
+  }, [isDark]);
 
   /* ---------- 表示するページの決定 ---------- */
-  const current = currentPageId ? data.pages[currentPageId] : undefined;
+  const requestedPage = requestedPageId ? data.pages[requestedPageId] : undefined;
+  const current =
+    requestedPage ?? data.rootIds.map((id) => data.pages[id]).find((p) => p && !p.deletedAt);
+  const currentPageId = current?.id ?? null;
+  const fallbackPageId = useRef<string | null>(null);
 
+  // URL と保存済みデータを同期する。不正なハッシュの場合も描画中の状態更新は不要。
   useEffect(() => {
-    if (!loaded) return;
-    if (current && !current.deletedAt) return;
-    if (current?.deletedAt) return; // 削除済みページはバナー付きで表示
-    const firstRoot = data.rootIds.map((id) => data.pages[id]).find((p) => p && !p.deletedAt);
-    if (firstRoot) {
-      openPage(firstRoot.id);
-    } else {
-      openPage(createPage(null));
+    if (requestedPage) {
+      fallbackPageId.current = null;
+      return;
     }
-  }, [loaded, current, data, openPage, createPage]);
-
-  if (!loaded) {
-    return (
-      <div className="flex h-dvh items-center justify-center bg-bg">
-        <span className="flex h-10 w-10 animate-pulse items-center justify-center rounded-lg bg-ink text-lg font-bold text-bg">
-          N
-        </span>
-      </div>
-    );
-  }
+    if (current) {
+      window.location.hash = current.id;
+      return;
+    }
+    // 初回の空データや最後のページを完全削除した場合のみ新規ページを作る。
+    // StrictMode の Effect 再実行でも重複作成しない。
+    fallbackPageId.current ??= createPage(null);
+    window.location.hash = fallbackPageId.current;
+  }, [requestedPage, current, createPage]);
 
   return (
     <div className="flex h-dvh overflow-hidden bg-bg">
       {/* サイドバー */}
       {sidebarOpen && (
         <>
-          <div className="fixed inset-0 z-30 bg-black/40 sm:hidden" onClick={toggleSidebar} />
+          <button
+            type="button"
+            aria-label="モバイルサイドバーを閉じる"
+            className="fixed inset-0 z-30 bg-black/40 sm:hidden"
+            onClick={toggleSidebar}
+          />
           <div className="fixed inset-y-0 left-0 z-40 w-[272px] border-r border-divider sm:static sm:z-auto sm:w-60 sm:flex-none">
             <Sidebar
               currentPageId={currentPageId}
@@ -168,6 +165,19 @@ function App() {
 }
 
 export default function Home() {
+  // 静的エクスポートは既存のローディング画面を返し、ブラウザに接続してから
+  // LocalStorage を読むコンポーネントをマウントする。
+  const hydrated = useSyncExternalStore(subscribeHydration, clientSnapshot, serverSnapshot);
+  if (!hydrated) {
+    return (
+      <div className="flex h-dvh items-center justify-center bg-bg">
+        <span className="flex h-10 w-10 animate-pulse items-center justify-center rounded-lg bg-ink text-lg font-bold text-bg">
+          N
+        </span>
+      </div>
+    );
+  }
+
   return (
     <StoreProvider>
       <App />

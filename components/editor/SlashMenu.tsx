@@ -40,7 +40,6 @@ export function SlashMenu({ x, y, query, activeIndex, onSelect, onHover }: Props
           : { top: y, maxHeight: maxH }),
         boxShadow: "var(--shadow)",
       }}
-      onMouseDown={(e) => e.preventDefault()}
     >
       <div className="px-3.5 pb-1.5 pt-0.5 text-xs font-medium text-muted">ベーシック</div>
       {defs.map((def, i) => (
@@ -50,6 +49,7 @@ export function SlashMenu({ x, y, query, activeIndex, onSelect, onHover }: Props
           className={`flex w-full items-center gap-2.5 px-3.5 py-1.5 text-left ${
             i === activeIndex ? "bg-hover" : ""
           }`}
+          onMouseDown={(e) => e.preventDefault()}
           onMouseEnter={() => onHover(i)}
           onClick={() => onSelect(def)}
         >

@@ -15,10 +15,15 @@ export function SearchModal({
   const { data } = useStore();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    dialog.showModal();
     inputRef.current?.focus();
+    return () => dialog.close();
   }, []);
 
   const results = useMemo(() => {
@@ -50,34 +55,45 @@ export function SearchModal({
     return scored;
   }, [data.pages, query]);
 
-  useEffect(() => setActive(0), [query]);
-
   const open = (id: string) => {
     onOpenPage(id);
     onClose();
   };
 
   return (
-    <div
-      className="fade-in fixed inset-0 z-50 flex items-start justify-center bg-black/40 px-4 pt-[12vh]"
-      onMouseDown={onClose}
+    <dialog
+      ref={dialogRef}
+      aria-label="ページを検索"
+      className="fade-in fixed inset-0 m-0 h-dvh w-screen max-h-none max-w-none border-0 bg-transparent px-4 pt-[12vh] backdrop:bg-transparent open:flex open:items-start open:justify-center"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
     >
+      <button
+        type="button"
+        aria-label="検索を閉じる"
+        className="absolute inset-0 bg-black/40"
+        onClick={onClose}
+      />
       <div
-        className="flex max-h-[60vh] w-full max-w-[560px] flex-col overflow-hidden rounded-xl bg-bg"
+        className="relative flex max-h-[60vh] w-full max-w-[560px] flex-col overflow-hidden rounded-xl bg-bg"
         style={{ boxShadow: "var(--shadow)" }}
-        onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-2.5 border-b border-divider px-4 py-3">
           <SearchIcon size={18} className="flex-none text-muted" />
           <input
             ref={inputRef}
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            aria-label="ページを検索"
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setActive(0);
+            }}
             onKeyDown={(e) => {
-              if (e.key === "Escape") onClose();
               if (e.key === "ArrowDown") {
                 e.preventDefault();
-                setActive((a) => Math.min(a + 1, results.length - 1));
+                setActive((a) => Math.max(0, Math.min(a + 1, results.length - 1)));
               }
               if (e.key === "ArrowUp") {
                 e.preventDefault();
@@ -131,6 +147,6 @@ export function SearchModal({
           )}
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

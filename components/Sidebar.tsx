@@ -54,35 +54,42 @@ function TreeItem({
   return (
     <div>
       <div
-        className={`group flex h-[30px] cursor-pointer items-center gap-1 rounded-md pr-1 text-sm transition-colors ${
+        className={`group flex h-[30px] items-center gap-1 rounded-md pr-1 text-sm transition-colors ${
           active ? "bg-active font-medium text-ink" : "text-muted hover:bg-hover"
         }`}
         style={{ paddingLeft: 8 + depth * 14 }}
-        onClick={() => onOpenPage(page.id)}
       >
         <button
-          aria-label="展開"
+          type="button"
+          aria-label={expanded ? "折りたたむ" : "展開"}
+          aria-expanded={expanded}
           className="flex h-5 w-5 flex-none items-center justify-center rounded hover:bg-active"
-          onClick={(e) => {
-            e.stopPropagation();
-            setExpanded((v) => !v);
-          }}
+          onClick={() => setExpanded((v) => !v)}
         >
           <ChevronRight
             size={13}
             className={`transition-transform ${expanded ? "rotate-90" : ""}`}
           />
         </button>
-        <span className="flex w-5 flex-none items-center justify-center text-base leading-none">
-          {page.icon || <PageIcon size={15} />}
-        </span>
-        <span className="min-w-0 flex-1 truncate">{page.title || "無題"}</span>
-        <span className="hidden flex-none items-center gap-0.5 group-hover:flex">
+        <button
+          type="button"
+          className="flex h-full min-w-0 flex-1 items-center gap-1 text-left"
+          aria-current={active ? "page" : undefined}
+          onClick={() => onOpenPage(page.id)}
+        >
+          <span
+            aria-hidden="true"
+            className="flex w-5 flex-none items-center justify-center text-base leading-none"
+          >
+            {page.icon || <PageIcon size={15} />}
+          </span>
+          <span className="min-w-0 flex-1 truncate">{page.title || "無題"}</span>
+        </button>
+        <span className="hidden flex-none items-center gap-0.5 group-hover:flex group-focus-within:flex max-sm:flex">
           <button
             aria-label="メニュー"
             className="flex h-5 w-5 items-center justify-center rounded text-muted hover:bg-active"
             onClick={(e) => {
-              e.stopPropagation();
               const r = e.currentTarget.getBoundingClientRect();
               setMenuPos({ x: r.left, y: r.bottom + 4 });
             }}
@@ -92,8 +99,7 @@ function TreeItem({
           <button
             aria-label="サブページを追加"
             className="flex h-5 w-5 items-center justify-center rounded text-muted hover:bg-active"
-            onClick={(e) => {
-              e.stopPropagation();
+            onClick={() => {
               setExpanded(true);
               const id = createPage(page.id);
               onOpenPage(id);
@@ -106,7 +112,12 @@ function TreeItem({
 
       {menuPos && (
         <>
-          <div className="fixed inset-0 z-40" onMouseDown={() => setMenuPos(null)} />
+          <button
+            type="button"
+            aria-label="ページメニューを閉じる"
+            className="fixed inset-0 z-40"
+            onClick={() => setMenuPos(null)}
+          />
           <div
             className="pop-in fixed z-50 w-[200px] rounded-lg bg-bg p-1.5"
             style={{

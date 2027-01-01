@@ -71,7 +71,12 @@ export function Topbar({ page, sidebarOpen, onToggleSidebar, onOpenPage }: Topba
 
           {menuOpen && (
             <>
-              <div className="fixed inset-0 z-40" onMouseDown={() => setMenuOpen(false)} />
+              <button
+                type="button"
+                aria-label="その他メニューを閉じる"
+                className="fixed inset-0 z-40"
+                onClick={() => setMenuOpen(false)}
+              />
               <div
                 className="pop-in absolute right-0 top-9 z-50 w-[220px] rounded-lg bg-bg p-1.5"
                 style={{ boxShadow: "var(--shadow)" }}
