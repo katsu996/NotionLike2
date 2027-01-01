@@ -68,7 +68,7 @@ NEXT_PUBLIC_BASE_PATH=/NotionLike2 pnpm run build
 
 ## 品質チェック
 
-Oxlint と Oxfmt を使用します。Oxlint は標準の correctness ルールとネイティブの TypeScript・React・Next.js・JSX アクセシビリティプラグインを使用し、外部の ESLint プラグイン、プロジェクト固有のルールや例外は設定しません。Oxfmt は標準のフォーマット設定を使用します。
+Oxlint と Oxfmt を使用します。Oxlint は標準の correctness ルールとネイティブの TypeScript・React・Next.js・JSX アクセシビリティプラグインを使用し、外部の ESLint プラグイン、プロジェクト固有のルール設定は使用しません。Oxfmt は標準のフォーマット設定を使用します。
 
 ```sh
 pnpm lint
@@ -78,6 +78,6 @@ pnpm type-check
 pnpm build
 ```
 
-本文のリッチテキスト編集欄は `contentEditable` に `role="textbox"` を明示しています。`jsx-a11y/prefer-tag-over-role` は現行 Oxlint 1.100.0 でここにも警告しますが、ネイティブの `textarea` ではリッチ HTML を編集できません。実 Chromium で、明示しない場合は generic、明示した場合は textbox としてアクセシビリティツリーに現れることを確認しています。警告は抑制せず、[MDN のリッチテキスト入力のガイド](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/User_input_methods) に沿って役割と編集機能を維持します。
+本文のリッチテキスト編集欄は `contentEditable` に `role="textbox"` を明示しています。`jsx-a11y/prefer-tag-over-role` は現行 Oxlint 1.100.0 でここにも警告しますが、ネイティブの `textarea` ではリッチ HTML を編集できません。実 Chromium で、明示しない場合は generic、明示した場合は textbox としてアクセシビリティツリーに現れることを確認しています。この誤警告のみ、該当の `role="textbox"` 行に理由付きの `oxlint-disable-next-line jsx-a11y/prefer-tag-over-role` を記載しています。他のルールやファイルには影響せず、lint はエラー・警告ともに 0 件です。[MDN のリッチテキスト入力のガイド](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/User_input_methods) に沿って役割と編集機能を維持します。
 
 ブラウザ確認は静的エクスポート out をローカル HTTP サーバーで公開し、`pnpm exec playwright install chromium` の後 `SMOKE_BASE_URL=http://localhost:3100 pnpm test:e2e` を実行します。
